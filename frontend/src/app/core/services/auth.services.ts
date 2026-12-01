@@ -63,7 +63,14 @@ export class AuthService {
       return null;
     }
     const salvo = localStorage.getItem('usuarioLogado');
-    return salvo ? JSON.parse(salvo) : null;
+    if (!salvo) return null;
+
+    try {
+      return JSON.parse(salvo);
+    } catch {
+      localStorage.removeItem('usuarioLogado');
+      return null;
+    }
   }
 
   login(login: string, senha: string): boolean {
