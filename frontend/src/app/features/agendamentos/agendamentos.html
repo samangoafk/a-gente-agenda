@@ -124,12 +124,12 @@
           </div>
         </div>
 
-        <button 
-          type="button" 
-          class="btn-confirmar" 
-          [disabled]="!horarioSelecionado || !materia"
-          (click)="confirmarAgendamento()">
-          Confirmar agendamento
+       <button 
+       type="button" 
+        class="btn-confirmar" 
+        [disabled]="!horarioSelecionado || !materia || enviando"
+        (click)="confirmarAgendamento()">
+         {{ enviando ? 'Enviando solicitação...' : 'Confirmar agendamento' }}
         </button>
 
         <!-- Menu de descrição (enviada ao coordenador) -->
@@ -183,7 +183,11 @@
       <br><br>
       Você será informado quando o agendamento for aprovado pelo Coordenador.
     </p>
-
+    <div 
+      *ngIf="avisoEmail" 
+      style="background-color: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; text-align: left;">
+      ⚠️ {{ avisoEmail }}
+    </div>
     <button type="button" class="btn-modal-ok" (click)="fecharEVoltar()">
       Entendido
     </button>
