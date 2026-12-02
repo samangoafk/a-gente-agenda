@@ -1,8 +1,11 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom, TimeoutError } from 'rxjs';
 import { Header } from '../../shared/components/header/header';
 import { SalasService } from '../../core/services/salas.services';
 import { AuthService } from '../../core/services/auth.services';
+import { NotificacaoService } from '../../core/services/notificacao.services';
 import { Agendamento } from '../../models/agendamento.model';
 
 type FiltroStatus = 'Pendente' | 'Confirmado' | 'Cancelado' | 'Todos';
@@ -17,11 +20,18 @@ type FiltroStatus = 'Pendente' | 'Confirmado' | 'Cancelado' | 'Todos';
 export class Coordenador {
   private salasService = inject(SalasService);
   private authService = inject(AuthService);
+  private notificacaoService = inject(NotificacaoService);
 
   nomeUsuario = computed(() => this.authService.usuarioLogado()?.nome ?? '');
 
   filtroAtual = signal<FiltroStatus>('Pendente');
   busca = signal('');
+  processandoId = signal<number | null>(null);
+  feedbackEmail = signal<{ tipo: 'sucesso' | 'aviso'; texto: string } | null>(null);
+
+  // Modal de recusa com motivo opcional
+  recusaAberta = signal<Agendamento | null>(null);
+  motivoRecusa = signal('');
 
   filtros: FiltroStatus[] = ['Pendente', 'Confirmado', 'Cancelado', 'Todos'];
 
@@ -61,8 +71,11 @@ export class Coordenador {
   }
 
   @HostListener('document:keydown.escape')
-  fecharDescricao(): void {
+  fecharModais(): void {
     this.descricaoAberta.set(null);
+    if (!this.processandoId()) {
+      this.fecharRecusa();
+    }
   }
 
   alterarFiltro(filtro: FiltroStatus): void {
@@ -82,12 +95,125 @@ export class Coordenador {
     }
   }
 
-  aprovar(item: Agendamento): void {
-    this.salasService.atualizarStatus(item.id, 'Confirmado');
+  private resolverEmailProfessor(item: Agendamento): string | undefined {
+    return item.professorEmail || this.authService.obterEmailPorId(item.professorId);
   }
 
-  recusar(item: Agendamento): void {
+  async aprovar(item: Agendamento): Promise<void> {
+    if (this.processandoId() !== null) return;
+
+    this.processandoId.set(item.id);
+    this.feedbackEmail.set(null);
+    this.salasService.atualizarStatus(item.id, 'Confirmado');
+
+    const professorEmail = this.resolverEmailProfessor(item);
+    if (!professorEmail) {
+      this.processandoId.set(null);
+      this.feedbackEmail.set({
+        tipo: 'aviso',
+        texto: 'Reserva aprovada, mas o e-mail do professor não foi encontrado para notificação.'
+      });
+      return;
+    }
+
+    try {
+      await firstValueFrom(
+        this.notificacaoService.enviarEmailAprovacao({
+          professorNome: item.professorNome,
+          professorEmail,
+          sala: item.salaNome,
+          materia: item.materia,
+          dataHorario: `${item.dataFormatada} • ${item.horario}`,
+          coordenadorNome: this.nomeUsuario() || undefined
+        })
+      );
+
+      this.feedbackEmail.set({
+        tipo: 'sucesso',
+        texto: `Reserva aprovada e e-mail de confirmação enviado para ${item.professorNome}.`
+      });
+    } catch (erro) {
+      console.error('Erro ao enviar e-mail de aprovação:', erro);
+      const offline =
+        erro instanceof TimeoutError || (erro instanceof HttpErrorResponse && erro.status === 0);
+      this.feedbackEmail.set({
+        tipo: 'aviso',
+        texto: offline
+          ? 'Reserva aprovada localmente, mas o servidor de e-mail está indisponível.'
+          : 'Reserva aprovada, mas houve falha ao enviar o e-mail ao professor.'
+      });
+    } finally {
+      this.processandoId.set(null);
+    }
+  }
+
+  abrirModalRecusa(item: Agendamento): void {
+    if (this.processandoId() !== null) return;
+    this.motivoRecusa.set('');
+    this.recusaAberta.set(item);
+  }
+
+  fecharRecusa(): void {
+    this.recusaAberta.set(null);
+    this.motivoRecusa.set('');
+  }
+
+  atualizarMotivoRecusa(evento: Event): void {
+    this.motivoRecusa.set((evento.target as HTMLTextAreaElement).value);
+  }
+
+  async confirmarRecusa(): Promise<void> {
+    const item = this.recusaAberta();
+    if (!item || this.processandoId() !== null) return;
+
+    this.processandoId.set(item.id);
+    this.feedbackEmail.set(null);
     this.salasService.atualizarStatus(item.id, 'Cancelado');
+
+    const professorEmail = this.resolverEmailProfessor(item);
+    const motivo = this.motivoRecusa().trim();
+
+    if (!professorEmail) {
+      this.processandoId.set(null);
+      this.fecharRecusa();
+      this.feedbackEmail.set({
+        tipo: 'aviso',
+        texto: 'Solicitação recusada, mas o e-mail do professor não foi encontrado para notificação.'
+      });
+      return;
+    }
+
+    try {
+      await firstValueFrom(
+        this.notificacaoService.enviarEmailRecusa({
+          professorNome: item.professorNome,
+          professorEmail,
+          sala: item.salaNome,
+          materia: item.materia,
+          dataHorario: `${item.dataFormatada} • ${item.horario}`,
+          coordenadorNome: this.nomeUsuario() || undefined,
+          motivoRecusa: motivo || undefined
+        })
+      );
+
+      this.feedbackEmail.set({
+        tipo: 'sucesso',
+        texto: `Solicitação recusada e e-mail enviado para ${item.professorNome}.`
+      });
+    } catch (erro) {
+      console.error('Erro ao enviar e-mail de recusa:', erro);
+      const offline =
+        erro instanceof TimeoutError || (erro instanceof HttpErrorResponse && erro.status === 0);
+      this.feedbackEmail.set({
+        tipo: 'aviso',
+        texto: offline
+          ? 'Solicitação recusada localmente, mas o servidor de e-mail está indisponível.'
+          : 'Solicitação recusada, mas houve falha ao enviar o e-mail ao professor.'
+      });
+    } finally {
+      this.processandoId.set(null);
+      this.fecharRecusa();
+    }
   }
 
   classeStatus(status: Agendamento['status']): string {

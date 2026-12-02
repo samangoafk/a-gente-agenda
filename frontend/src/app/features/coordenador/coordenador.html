@@ -12,6 +12,22 @@
       </h1>
     </div>
 
+    <!-- Banner de feedback do disparo de e-mail -->
+    <div
+      *ngIf="feedbackEmail() as fb"
+      [style.background-color]="fb.tipo === 'sucesso' ? '#ecfdf5' : '#fef3c7'"
+      [style.border]="fb.tipo === 'sucesso' ? '1px solid #10b981' : '1px solid #f59e0b'"
+      [style.color]="fb.tipo === 'sucesso' ? '#065f46' : '#92400e'"
+      style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; font-size: 0.9rem;">
+      <span>{{ fb.tipo === 'sucesso' ? '✓' : '⚠️' }} {{ fb.texto }}</span>
+      <button
+        type="button"
+        (click)="feedbackEmail.set(null)"
+        style="background: none; border: none; color: inherit; font-weight: 700; cursor: pointer; font-size: 1rem;">
+        ✕
+      </button>
+    </div>
+
     <!-- Resumo -->
     <section class="grade-resumo" aria-label="Resumo das reservas">
       <div class="card-resumo destaque">
@@ -140,7 +156,6 @@
             </span>
           </div>
 
-          <!-- Indicador: a descrição é opcional, o coordenador só lê se quiser -->
           <button
             type="button"
             class="chip-descricao"
@@ -156,8 +171,20 @@
 
         <div class="acoes-container">
           <ng-container *ngIf="item.status === 'Pendente'; else statusFinal">
-            <button type="button" class="btn-acao recusar" (click)="recusar(item)">Recusar</button>
-            <button type="button" class="btn-acao aprovar" (click)="aprovar(item)">Aprovar</button>
+            <button
+              type="button"
+              class="btn-acao recusar"
+              [disabled]="processandoId() === item.id"
+              (click)="abrirModalRecusa(item)">
+              Recusar
+            </button>
+            <button
+              type="button"
+              class="btn-acao aprovar"
+              [disabled]="processandoId() === item.id"
+              (click)="aprovar(item)">
+              {{ processandoId() === item.id ? 'Enviando...' : 'Aprovar' }}
+            </button>
           </ng-container>
 
           <ng-template #statusFinal>
@@ -186,7 +213,7 @@
 </div>
 
 <!-- POPUP: descrição completa do professor -->
-<div class="modal-overlay" *ngIf="descricaoAberta() as item" (click)="fecharDescricao()">
+<div class="modal-overlay" *ngIf="descricaoAberta() as item" (click)="fecharModais()">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="titulo-descricao" (click)="$event.stopPropagation()">
     <span class="modal-tag">DESCRIÇÃO DO PROFESSOR</span>
     <h2 class="modal-titulo" id="titulo-descricao">{{ item.professorNome }}</h2>
@@ -197,6 +224,50 @@
 
     <div class="modal-texto">{{ item.descricao }}</div>
 
-    <button type="button" class="btn-modal-fechar" (click)="fecharDescricao()">Fechar</button>
+    <button type="button" class="btn-modal-fechar" (click)="fecharModais()">Fechar</button>
+  </div>
+</div>
+
+<!-- POPUP: confirmar recusa com motivo opcional -->
+<div class="modal-overlay" *ngIf="recusaAberta() as item" (click)="!processandoId() && fecharRecusa()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="titulo-recusa" (click)="$event.stopPropagation()">
+    <span class="modal-tag" style="color: #dc2626;">RECUSAR SOLICITAÇÃO</span>
+    <h2 class="modal-titulo" id="titulo-recusa">{{ item.salaNome }}</h2>
+    <p class="modal-resumo">
+      Prof. {{ item.professorNome }} · {{ item.dataFormatada }} · {{ item.horario }}
+    </p>
+
+    <div style="text-align: left; margin-bottom: 18px;">
+      <label
+        for="motivo-recusa"
+        style="display: block; font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 6px;">
+        Motivo da recusa <span style="font-weight: 400; color: #94a3b8;">(opcional — enviado no e-mail)</span>
+      </label>
+      <textarea
+        id="motivo-recusa"
+        rows="3"
+        maxlength="300"
+        [value]="motivoRecusa()"
+        (input)="atualizarMotivoRecusa($event)"
+        placeholder="Ex.: O laboratório estará em manutenção técnica neste horário."
+        style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.9rem; resize: vertical;"></textarea>
+    </div>
+
+    <div style="display: flex; gap: 10px; justify-content: flex-end;">
+      <button
+        type="button"
+        class="btn-modal-fechar"
+        [disabled]="processandoId() === item.id"
+        (click)="fecharRecusa()">
+        Voltar
+      </button>
+      <button
+        type="button"
+        class="btn-acao recusar"
+        [disabled]="processandoId() === item.id"
+        (click)="confirmarRecusa()">
+        {{ processandoId() === item.id ? 'Enviando...' : 'Confirmar recusa' }}
+      </button>
+    </div>
   </div>
 </div>

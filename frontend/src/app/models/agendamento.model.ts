@@ -5,6 +5,7 @@ export interface Agendamento {
   tipo?: string;            // ex: 'LABORATÓRIO'
   professorId: number;
   professorNome: string;
+  professorEmail?: string;
   materia: string;
   data: string;             // YYYY-MM-DD
   dataFormatada: string;    // ex: '26 de maio de 2025'

@@ -123,4 +123,7 @@ export class AuthService {
   obterIniciais(): string {
     return this.iniciais();
   }
+  obterEmailPorId(id: number): string | undefined {
+  return this.usuariosMock.find((u) => Number(u.id) === Number(id))?.login;
+}
 }

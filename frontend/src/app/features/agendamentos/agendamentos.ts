@@ -187,6 +187,7 @@ export class Agendamentos implements OnInit {
         tipo: this.salaTipo.toUpperCase(),
         professorId: usuario.id,
         professorNome: usuario.nome,
+        professorEmail: usuario.login,
         materia: this.materia,
         data: `${ano}-${mesNum}-${diaNum}`,
         dataFormatada,
