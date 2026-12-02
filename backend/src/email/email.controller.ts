@@ -6,7 +6,11 @@ import {
   HttpStatus,
   Post,
 } from '@nestjs/common';
-import {type DadosAgendamento, EmailService } from './email.service.js';
+import {
+  type DadosAgendamento,
+  type DadosDecisaoAgendamento,
+  EmailService,
+} from './email.service.js';
 
 @Controller('email')
 export class EmailController {
@@ -14,6 +18,20 @@ export class EmailController {
 
   private validarEmail(email: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  private validarCamposBasicosDecisao(body: DadosDecisaoAgendamento): void {
+    if (!body?.professorNome?.trim()) {
+      throw new BadRequestException('O nome do professor é obrigatório.');
+    }
+
+    if (!body?.professorEmail || !this.validarEmail(body.professorEmail)) {
+      throw new BadRequestException('O e-mail do professor é inválido.');
+    }
+
+    if (!body?.sala?.trim() || !body?.dataHorario?.trim()) {
+      throw new BadRequestException('Sala e data/horário são obrigatórios.');
+    }
   }
 
   @Post()
@@ -50,5 +68,19 @@ export class EmailController {
     }
 
     return this.emailService.notificarNovoAgendamento(body);
+  }
+
+  @Post('aprovacao')
+  @HttpCode(HttpStatus.OK)
+  async notificarAprovacao(@Body() body: DadosDecisaoAgendamento) {
+    this.validarCamposBasicosDecisao(body);
+    return this.emailService.notificarAprovacaoAgendamento(body);
+  }
+
+  @Post('recusa')
+  @HttpCode(HttpStatus.OK)
+  async notificarRecusa(@Body() body: DadosDecisaoAgendamento) {
+    this.validarCamposBasicosDecisao(body);
+    return this.emailService.notificarRecusaAgendamento(body);
   }
 }
