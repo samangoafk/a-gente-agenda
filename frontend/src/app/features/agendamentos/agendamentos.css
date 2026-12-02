@@ -534,3 +534,99 @@
   font-size: 0.72rem;
   color: #94a3b8;
 }
+/* =========================================
+   AJUSTES DE FLEXIBILIDADE E RESPONSIVIDADE
+   ========================================= */
+
+.painel-horarios,
+.painel-resumo {
+  min-width: 0;
+}
+
+.cabecalho-detalhes {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.linha-resumo {
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.linha-resumo .rotulo {
+  flex-shrink: 0;
+}
+
+.linha-resumo .valor {
+  text-align: right;
+  word-break: break-word;
+}
+
+/* Tablets e celulares (empilha horários e resumo em 1 coluna) */
+@media (max-width: 860px) {
+  .grid-agendamento {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .painel-resumo {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* Celulares menores */
+@media (max-width: 480px) {
+  .pagina-agendamento {
+    padding: 20px 16px;
+  }
+
+  .btn-voltar {
+    margin-bottom: 16px;
+  }
+
+  .cabecalho-detalhes {
+    margin-bottom: 20px;
+  }
+
+  .titulo-sala {
+    font-size: 1.4rem;
+  }
+
+  .subtitulo-data {
+    font-size: 0.88rem;
+  }
+
+  .painel-horarios,
+  .painel-resumo {
+    padding: 20px 16px;
+    border-radius: 14px;
+  }
+
+  .materia-fixa {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .selo-perfil {
+    margin-left: 28px;
+  }
+
+  .card-slot {
+    padding: 14px 12px;
+  }
+
+  .detalhes-slot {
+    gap: 12px;
+  }
+
+  .titulo-resumo {
+    font-size: 1.15rem;
+    margin-bottom: 18px;
+  }
+
+  .modal-card {
+    padding: 24px 20px;
+    margin: 16px;
+  }
+}
