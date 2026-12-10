@@ -102,7 +102,11 @@
 
     <!-- Lista -->
     <div class="lista-solicitacoes" *ngIf="agendamentosFiltrados().length > 0; else semResultados">
-      <article class="card-solicitacao" *ngFor="let item of agendamentosFiltrados()">
+      <article
+        class="card-solicitacao"
+        *ngFor="let item of agendamentosFiltrados()"
+        [class.card-saindo-aprovado]="cardsSaindo()[item.id] === 'aprovado'"
+        [class.card-saindo-recusado]="cardsSaindo()[item.id] === 'recusado'">
 
         <div class="badge-data">
           <span class="dia">{{ item.dia }}</span>
@@ -140,7 +144,6 @@
             </span>
           </div>
 
-          <!-- Indicador: a descrição é opcional, o coordenador só lê se quiser -->
           <button
             type="button"
             class="chip-descricao"

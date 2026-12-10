@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormGroup, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.services';
@@ -21,6 +21,21 @@ export class Login {
   });
 
   erroLogin = signal(false);
+  exibirModalLgpd = signal(false);
+
+  abrirModalLgpd(evento?: Event): void {
+    evento?.preventDefault();
+    this.exibirModalLgpd.set(true);
+  }
+
+  fecharModalLgpd(): void {
+    this.exibirModalLgpd.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.fecharModalLgpd();
+  }
 
   entrar(): void {
     this.erroLogin.set(false);

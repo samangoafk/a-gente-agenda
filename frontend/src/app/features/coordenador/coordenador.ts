@@ -23,6 +23,9 @@ export class Coordenador {
   filtroAtual = signal<FiltroStatus>('Pendente');
   busca = signal('');
 
+  // Controla os cards que estão deslizando para fora ao serem aprovados/recusados
+  cardsSaindo = signal<Record<number, 'aprovado' | 'recusado'>>({});
+
   filtros: FiltroStatus[] = ['Pendente', 'Confirmado', 'Cancelado', 'Todos'];
 
   private todos = this.salasService.todosAgendamentos;
@@ -53,7 +56,6 @@ export class Coordenador {
     month: 'long'
   });
 
-  // Popup com a descrição completa enviada pelo professor
   descricaoAberta = signal<Agendamento | null>(null);
 
   abrirDescricao(item: Agendamento): void {
@@ -83,11 +85,36 @@ export class Coordenador {
   }
 
   aprovar(item: Agendamento): void {
-    this.salasService.atualizarStatus(item.id, 'Confirmado');
+    this.executarAcaoComAnimacao(item.id, 'aprovado', 'Confirmado');
   }
 
   recusar(item: Agendamento): void {
-    this.salasService.atualizarStatus(item.id, 'Cancelado');
+    this.executarAcaoComAnimacao(item.id, 'recusado', 'Cancelado');
+  }
+
+  private executarAcaoComAnimacao(
+    id: number,
+    direcao: 'aprovado' | 'recusado',
+    novoStatus: Agendamento['status']
+  ): void {
+    if (this.cardsSaindo()[id]) return;
+
+    const reduzido = document.documentElement.classList.contains('a11y-reduzir-movimento');
+    if (reduzido) {
+      this.salasService.atualizarStatus(id, novoStatus);
+      return;
+    }
+
+    this.cardsSaindo.update(mapa => ({ ...mapa, [id]: direcao }));
+
+    setTimeout(() => {
+      this.salasService.atualizarStatus(id, novoStatus);
+      this.cardsSaindo.update(mapa => {
+        const copia = { ...mapa };
+        delete copia[id];
+        return copia;
+      });
+    }, 520);
   }
 
   classeStatus(status: Agendamento['status']): string {

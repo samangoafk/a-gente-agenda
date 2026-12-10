@@ -2,8 +2,7 @@ import { Component, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Header } from '../../shared/components/header/header';
-import { SalasService } from '../../core/services/salas.services';
-import { Agendamento } from '../../models/agendamento.model';
+import { AgendamentoCompleto, SalasService } from '../../core/services/salas.services';
 
 @Component({
   selector: 'app-meus-agendamentos',
@@ -15,20 +14,18 @@ import { Agendamento } from '../../models/agendamento.model';
 export class MeusAgendamentos {
   private salasService = inject(SalasService);
 
-  // Acessa o signal computado de agendamentos
   agendamentos = this.salasService.meusAgendamentos;
 
   // Edição da descrição (modal)
-  agendamentoEmEdicao = signal<Agendamento | null>(null);
+  agendamentoEmEdicao = signal<AgendamentoCompleto | null>(null);
   descricaoEdicao = signal('');
   readonly limiteDescricao = 300;
 
-  // Só dá para editar enquanto o coordenador ainda não decidiu
-  podeEditar(item: Agendamento): boolean {
+  podeEditar(item: AgendamentoCompleto): boolean {
     return item.status === 'Pendente';
   }
 
-  abrirEdicao(item: Agendamento): void {
+  abrirEdicao(item: AgendamentoCompleto): void {
     this.agendamentoEmEdicao.set(item);
     this.descricaoEdicao.set(item.descricao ?? '');
   }

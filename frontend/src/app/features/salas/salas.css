@@ -6,15 +6,15 @@
 .conteudo-salas {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 2rem 1.5rem 4rem;
 }
 
-/* Topo: Boas-vindas + Créditos */
+/* Topo: Boas-vindas */
 .topo-boas-vindas {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   flex-wrap: wrap;
   gap: 1.5rem;
 }
@@ -39,38 +39,68 @@
   color: #64748b;
 }
 
-.card-creditos {
+/* Banner de Recomendação Inteligente */
+.banner-ia-sugestao {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  padding: 0.75rem 1.25rem;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  gap: 1rem;
+  background: linear-gradient(135deg, #0f2924 0%, #163d35 100%);
+  color: #ffffff;
+  padding: 1rem 1.35rem;
+  border-radius: 14px;
+  margin-bottom: 1.75rem;
+  box-shadow: 0 10px 25px rgba(15, 41, 36, 0.18);
+  flex-wrap: wrap;
 }
 
-.icone-brilho {
-  font-size: 1.2rem;
-  background-color: #ecfdf5;
-  padding: 0.5rem;
-  border-radius: 8px;
-}
-
-.info-creditos {
+.ia-icone {
+  background-color: #00a884;
+  color: #ffffff;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.info-creditos .rotulo {
-  font-size: 0.75rem;
-  color: #64748b;
+.ia-conteudo {
+  flex: 1;
+  min-width: 240px;
 }
 
-.info-creditos .valor {
+.ia-tag {
+  display: block;
+  font-size: 0.68rem;
   font-weight: 700;
-  font-size: 0.95rem;
-  color: #0f172a;
+  letter-spacing: 0.08em;
+  color: #5eead4;
+  margin-bottom: 0.2rem;
+}
+
+.ia-conteudo p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.btn-aceitar-ia {
+  background-color: #00a884;
+  color: #08231d;
+  border: none;
+  padding: 0.65rem 1.1rem;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.btn-aceitar-ia:hover {
+  background-color: #30bfa5;
+  transform: translateY(-1px);
 }
 
 /* Barra de Ferramentas */
@@ -81,9 +111,14 @@
   padding: 0.75rem 1.25rem;
   display: flex;
   align-items: center;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   width: fit-content;
+}
+
+.filtro-data-container {
+  position: relative;
+  display: inline-block;
 }
 
 .filtro-data {
@@ -91,6 +126,7 @@
   align-items: center;
   gap: 0.85rem;
   cursor: pointer;
+  user-select: none;
 }
 
 .campo-data {
@@ -111,12 +147,24 @@
   color: #0f172a;
 }
 
+.seta-calendario {
+  transition: transform 0.2s ease;
+}
+
+.seta-calendario.aberto {
+  transform: rotate(180deg);
+}
+
+.texto-data-reserva {
+  text-transform: capitalize;
+}
+
 /* Cabeçalho da Lista */
 .cabecalho-lista {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   flex-wrap: wrap;
   gap: 1rem;
 }
@@ -125,12 +173,13 @@
   font-size: 1.35rem;
   font-weight: 700;
   color: #0f172a;
+  margin: 0;
 }
 
 .cabecalho-lista p {
   font-size: 0.9rem;
   color: #64748b;
-  margin-top: 0.2rem;
+  margin: 0.2rem 0 0;
 }
 
 .botoes-categoria {
@@ -159,31 +208,130 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
+/* Chips de Infraestrutura */
+.barra-recursos {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.rotulo-recursos {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-right: 0.25rem;
+}
+
+.chip-recurso {
+  background-color: #ffffff;
+  border: 1px solid #dce3e8;
+  color: #475569;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chip-recurso:hover {
+  border-color: #00a884;
+  color: #00a884;
+}
+
+.chip-recurso.ativo {
+  background-color: #eaf6f3;
+  border-color: #00a884;
+  color: #0d7a66;
+}
+
+/* Grid e Rodapé Técnico dos Cards */
 .grade-salas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
   gap: 1.5rem;
-}
-.filtro-data-container {
-  position: relative;
-  display: inline-block;
+  align-items: stretch;
 }
 
-.filtro-data {
+.wrapper-card-sala {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+
+.rodape-tecnico-sala {
+  flex: 1;
+  padding: 0.85rem 1.15rem 1rem;
+  background-color: #f8fafc;
+  border-top: 1px solid #eef2f6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tags-infra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tag-infra {
+  font-size: 0.7rem;
+  font-weight: 600;
+  background-color: #e2e8f0;
+  color: #334155;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+}
+
+.btn-reportar-manutencao {
+  align-self: flex-start;
+  margin-top: auto;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
   cursor: pointer;
-  user-select: none;
+  transition: color 0.15s ease;
 }
 
-.seta-calendario {
-  transition: transform 0.2s ease;
+.btn-reportar-manutencao:hover {
+  color: #d97706;
 }
 
-.seta-calendario.aberto {
-  transform: rotate(180deg);
+.alerta-manutencao {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
-.texto-data-reserva {
-  text-transform: capitalize;
+.btn-liberar-sala {
+  background-color: #059669;
+  color: #ffffff;
+  border: none;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* Popover do Calendário */
@@ -240,6 +388,7 @@
 }
 
 .celula-dia {
+  position: relative;
   aspect-ratio: 1;
   border: none;
   background: none;
@@ -248,6 +397,7 @@
   color: #374151;
   cursor: pointer;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   transition: all 0.15s ease;
@@ -280,4 +430,147 @@
 
 .celula-dia.fora-mes {
   opacity: 0.2;
+}
+
+/* Feriados no Calendário (Tracinho Verde + Pílula estilo Mobile) */
+.celula-dia.feriado {
+  background-color: #f0fdf4 !important;
+  color: #15803d !important;
+  text-decoration: none !important;
+  opacity: 0.95 !important;
+  font-weight: 700;
+}
+
+.traco-feriado {
+  width: 14px;
+  height: 3px;
+  background-color: #16a34a;
+  border-radius: 99px;
+  margin-top: 2px;
+}
+
+.lista-feriados-mes {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.badge-feriado-mobile {
+  background-color: #15803d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge-feriado-data {
+  background-color: rgba(255, 255, 255, 0.22);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.badge-feriado-nome {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Modal Manutenção */
+.modal-manut-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 100vh;
+  margin: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+}
+
+.modal-manut-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  width: 90%;
+  max-width: 440px;
+  box-shadow: 0 20px 35px rgba(15, 23, 42, 0.15);
+}
+
+.tag-sms {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #d97706;
+  letter-spacing: 0.08em;
+}
+
+.modal-manut-card h3 {
+  margin: 0.35rem 0 0.5rem;
+  font-size: 1.2rem;
+  color: #0f172a;
+}
+
+.modal-manut-card p {
+  font-size: 0.86rem;
+  color: #64748b;
+  margin: 0 0 1rem;
+  line-height: 1.45;
+}
+
+.input-motivo-manut {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  margin-bottom: 1.25rem;
+}
+
+.input-motivo-manut:focus {
+  outline: none;
+  border-color: #00a884;
+}
+
+.acoes-modal-manut {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.btn-cancelar-manut,
+.btn-confirmar-manut {
+  flex: 1;
+  padding: 0.7rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.btn-cancelar-manut {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+}
+
+.btn-confirmar-manut {
+  background: #d97706;
+  border: 1px solid #d97706;
+  color: #ffffff;
 }

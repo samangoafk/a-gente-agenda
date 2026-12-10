@@ -1,0 +1,146 @@
+<app-header></app-header>
+
+<main class="pagina-indicadores">
+  <div class="container-indicadores">
+
+    <!-- Cabeçalho Executivo + Controles de Auditoria -->
+    <header class="topo-executivo">
+      <div>
+        <span class="tag-executiva">INTELIGÊNCIA OPERACIONAL & AUDITORIA</span>
+        <h1>Indicadores de Ocupação (KPIs)</h1>
+        <p>Monitoramento em tempo real de ativos físicos, rastreabilidade de reservas e prestação de contas institucional.</p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+        <select
+          aria-label="Período do relatório de auditoria"
+          [value]="periodoSelecionado()"
+          (change)="alterarPeriodo($event)"
+          style="padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; color: #0f172a; cursor: pointer;">
+          <option value="semanal">Auditoria Semanal (7 dias)</option>
+          <option value="mensal">Auditoria Mensal (30 dias)</option>
+          <option value="geral">Histórico Completo</option>
+        </select>
+
+        <button
+          type="button"
+          (click)="exportarRelatorioCSV()"
+          style="padding: 10px 16px; border-radius: 10px; border: none; background: #0d9488; color: #fff; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+          ↓ Exportar CSV (Excel)
+        </button>
+
+        <button
+          type="button"
+          (click)="imprimirRelatorioPDF()"
+          style="padding: 10px 16px; border-radius: 10px; border: 1px solid #0f172a; background: #0f172a; color: #fff; font-weight: 700; cursor: pointer;">
+          Imprimir / PDF
+        </button>
+
+        <a routerLink="/coordenador" class="btn-voltar-painel">
+          Solicitações →
+        </a>
+      </div>
+    </header>
+
+    <!-- Grid de 4 KPIs Principais -->
+    <section class="grid-kpis">
+      <div class="card-kpi destaque-teal">
+        <span class="kpi-rotulo">TAXA DE OCUPAÇÃO GERAL</span>
+        <div class="kpi-valor">{{ taxaOcupacaoAnimada() }}%</div>
+        <span class="kpi-delta positivo">+12,4% vs. mês anterior</span>
+      </div>
+
+      <div class="card-kpi">
+        <span class="kpi-rotulo">ÍNDICE DE APROVAÇÃO</span>
+        <div class="kpi-valor">{{ taxaAprovacaoAnimada() }}%</div>
+        <span class="kpi-delta">{{ agendamentosAuditados().length }} registro(s) no período</span>
+      </div>
+
+      <div class="card-kpi">
+        <span class="kpi-rotulo">TEMPO ADMINISTRATIVO POUPADO</span>
+        <div class="kpi-valor">{{ horasEconomizadasAnimada() }}h</div>
+        <span class="kpi-delta">{{ kpis().total }} reservas automatizadas</span>
+      </div>
+
+      <div class="card-kpi">
+        <span class="kpi-rotulo">GARGALO DE INFRAESTRUTURA</span>
+        <div class="kpi-valor-texto">{{ kpis().salaMaisDisputada.nome }}</div>
+        <span class="kpi-delta alerta">Alta demanda · Avaliar expansão</span>
+      </div>
+    </section>
+
+    <!-- Seção Analítica: Mapa de Calor + Alertas Técnicos -->
+    <section class="grid-analitico">
+
+      <!-- Mapa de Calor de Horários de Pico -->
+      <div class="painel-analitico">
+        <div class="cabecalho-painel">
+          <h2>Mapa de Calor · Horários de Pico</h2>
+          <span>Demanda consolidada por turno</span>
+        </div>
+
+        <div class="lista-barras-calor">
+          @for (item of mapaHorarios(); track item.horario; let i = $index) {
+            <div class="linha-calor">
+              <span class="hora-label">{{ item.horario }}</span>
+              <div class="trilho-barra">
+                <div
+                  class="preenchimento-barra barra-animada"
+                  [ngClass]="'nivel-' + item.nivel"
+                  [style.width.%]="item.percentual"
+                  [style.animation-delay.ms]="i * 80">
+                </div>
+              </div>
+              <span class="percentual-label">{{ item.percentual }}%</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Painel de Governança & Manutenção Preventiva -->
+      <div class="painel-analitico">
+        <div class="cabecalho-painel">
+          <h2>Alertas Técnicos & Manutenção</h2>
+          <span>Ocorrências registradas pelos docentes</span>
+        </div>
+
+        @if (salasEmManutencao().length > 0) {
+          <div class="lista-alertas-sms">
+            @for (sala of salasEmManutencao(); track sala.id) {
+              <div class="item-alerta-sms">
+                <div>
+                  <strong>{{ sala.nome }}</strong>
+                  <p>{{ sala.motivoManutencao || 'Manutenção preventiva pendente' }}</p>
+                </div>
+                <button type="button" class="btn-resolver-sms" (click)="liberarManutencao(sala.id)">
+                  Concluir Reparo
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="estado-operacional-ok">
+            <div class="selo-ok">✓</div>
+            <strong>100% dos ambientes operacionais</strong>
+            <p>Nenhuma ocorrência técnica pendente no momento.</p>
+          </div>
+        }
+
+        <!-- Ranking de Utilização -->
+        @if (kpis().rankingSalas.length > 0) {
+          <div class="bloco-ranking">
+            <h3>Ambientes mais reservados</h3>
+            @for (r of kpis().rankingSalas.slice(0, 3); track r.nome) {
+              <div class="linha-ranking">
+                <span>{{ r.nome }}</span>
+                <strong>{{ r.qtd }} reserva(s)</strong>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+    </section>
+
+  </div>
+</main>

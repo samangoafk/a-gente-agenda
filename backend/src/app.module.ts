@@ -1,28 +1,19 @@
 import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
 import { ConfigModule } from '@nestjs/config';
-
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { EmailModule } from './email/email.module.js';
-
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+import { DatabaseModule } from './database/database.module.js';
+import { AgendamentosModule } from './agendamentos/agendamentos.module.js';
 
 @Module({
   imports: [
-    // Permite ler as variáveis do arquivo .env
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
-
-    // NestJS Observe
-
-    // Módulo responsável pelos e-mails
+    ConfigModule.forRoot({ isGlobal: true }),
+    DatabaseModule,
     EmailModule,
+    AgendamentosModule,
   ],
-
   controllers: [AppController],
-
   providers: [AppService],
 })
 export class AppModule {}

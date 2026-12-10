@@ -7,7 +7,7 @@
     <header class="header-secao">
       <span class="tag-secao">SUA AGENDA</span>
       <h1 class="titulo-secao">Meus agendamentos</h1>
-      <p class="subtitulo-secao">Acompanhe suas próximas aulas e reservas confirmadas.</p>
+      <p class="subtitulo-secao">Acompanhe o status das suas solicitações e gerencie observações antes da aprovação.</p>
     </header>
 
     <!-- Lista de Cards de Agendamento -->
@@ -26,9 +26,8 @@
           <h2 class="nome-sala">{{ item.salaNome }}</h2>
 
           <div class="detalhes-agendamento">
-            <!-- Ícone Calendário -->
             <span class="item-detalhe">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                 <line x1="16" y1="2" x2="16" y2="6"></line>
                 <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -37,18 +36,16 @@
               {{ item.dataFormatada }}
             </span>
 
-            <!-- Ícone Relógio -->
             <span class="item-detalhe">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"></circle>
                 <polyline points="12 6 12 12 16 14"></polyline>
               </svg>
               {{ item.horario }}
             </span>
 
-            <!-- Ícone Matéria/Disciplina -->
             <span class="item-detalhe">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
                 <path d="M2 17l10 5 10-5"></path>
                 <path d="M2 12l10 5 10-5"></path>
@@ -57,7 +54,6 @@
             </span>
           </div>
 
-          <!-- Descrição enviada ao coordenador -->
           <div class="descricao-card" *ngIf="item.descricao">
             <span class="descricao-rotulo">Descrição enviada</span>
             <p class="descricao-texto">{{ item.descricao }}</p>
@@ -70,12 +66,13 @@
             {{ item.status }}
           </span>
 
+          <!-- Botão Editar quando Pendente -->
           <button
             type="button"
             class="btn-editar"
             *ngIf="podeEditar(item)"
             (click)="abrirEdicao(item)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 20h9"></path>
               <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
             </svg>
@@ -86,10 +83,10 @@
       </div>
     </div>
 
-    <!-- Estado Vazio (Idêntico ao Protótipo) -->
+    <!-- Estado Vazio -->
     <ng-template #semAgendamentos>
       <div class="estado-vazio">
-        <div class="icone-vazio">
+        <div class="icone-vazio" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -101,7 +98,7 @@
         <p class="texto-vazio">Quando você reservar uma sala, ela aparecerá nesta página.</p>
         <a routerLink="/salas" class="btn-ir-salas">
           Encontrar uma sala
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
           </svg>

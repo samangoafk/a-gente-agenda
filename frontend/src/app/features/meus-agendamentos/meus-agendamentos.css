@@ -10,9 +10,8 @@
   margin: 0 auto;
 }
 
-/* Cabeçalho da Seção */
 .header-secao {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .tag-secao {
@@ -39,7 +38,32 @@
   margin: 0;
 }
 
-/* Estado Vazio (Fiel ao Protótipo) */
+.banner-governanca {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background-color: #eaf6f3;
+  border: 1px solid #bfe3da;
+  border-radius: 12px;
+  padding: 0.85rem 1.2rem;
+  margin-bottom: 1.75rem;
+  color: #1e4d45;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.icone-governanca {
+  background-color: #369b8d;
+  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .estado-vazio {
   background-color: #ffffff;
   border: 1px solid #ebeff2;
@@ -91,23 +115,20 @@
   font-weight: 600;
   font-size: 0.88rem;
   box-shadow: 0 6px 14px rgba(98, 182, 167, 0.25);
-  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .btn-ir-salas:hover {
   background-color: #52a697;
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(98, 182, 167, 0.32);
 }
 
-/* Lista de Cards */
 .lista-agendamentos {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-/* Card Sóbrio seguindo a estética limpa do Protótipo */
 .card-agendamento {
   background-color: #ffffff;
   border: 1px solid #ebeff2;
@@ -120,13 +141,17 @@
   transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
+.card-agendamento.card-em-uso {
+  border-color: #62b6a7;
+  background: linear-gradient(to right, #ffffff, #f5fbf9);
+}
+
 .card-agendamento:hover {
   transform: translateY(-2px);
   border-color: #d8e2e6;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
 }
 
-/* Badge de Data Teal suave */
 .badge-data {
   background-color: #eaf6f3;
   width: 66px;
@@ -155,7 +180,6 @@
   letter-spacing: 0.04em;
 }
 
-/* Conteúdo Central */
 .conteudo-card {
   flex: 1;
   min-width: 0;
@@ -198,7 +222,6 @@
   color: #8a94a6;
 }
 
-/* Prévia da descrição enviada ao coordenador */
 .descricao-card {
   margin-top: 0.85rem;
   padding: 0.6rem 0.85rem;
@@ -230,7 +253,6 @@
   overflow: hidden;
 }
 
-/* Status e Botão Editar */
 .status-container {
   flex-shrink: 0;
   display: flex;
@@ -264,6 +286,55 @@
   color: #dc2626;
 }
 
+.badge-em-uso {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background-color: #0d9488;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.ponto-pulsante {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #a7f3d0;
+  animation: pulsarCheckin 1.4s infinite;
+}
+
+@keyframes pulsarCheckin {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.7; }
+}
+
+.btn-confirmar-presenca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: #18222f;
+  border: 1px solid #18222f;
+  color: #ffffff;
+  padding: 0.48rem 0.95rem;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-confirmar-presenca:hover {
+  background-color: #0d9488;
+  border-color: #0d9488;
+  transform: translateY(-1px);
+}
+
 .btn-editar {
   display: inline-flex;
   align-items: center;
@@ -286,12 +357,6 @@
   color: #287a6e;
 }
 
-.btn-editar:focus-visible {
-  outline: 2px solid #62b6a7;
-  outline-offset: 2px;
-}
-
-/* Modal de edição */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -301,7 +366,6 @@
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  animation: fadeIn 0.2s ease-out;
 }
 
 .modal-card {
@@ -314,7 +378,6 @@
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 35px -5px rgba(15, 23, 42, 0.12);
-  animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal-titulo {
@@ -355,7 +418,6 @@
   font-size: 0.9rem;
   color: #18222f;
   line-height: 1.45;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .modal-textarea:focus {
@@ -386,7 +448,6 @@
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-modal-cancelar {
@@ -395,29 +456,10 @@
   color: #526071;
 }
 
-.btn-modal-cancelar:hover {
-  background-color: #f8fafb;
-}
-
 .btn-modal-salvar {
   background-color: #62b6a7;
   border: 1px solid #62b6a7;
   color: #143630;
-}
-
-.btn-modal-salvar:hover {
-  background-color: #52a697;
-  border-color: #52a697;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes scaleUp {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
 }
 
 @media (max-width: 720px) {

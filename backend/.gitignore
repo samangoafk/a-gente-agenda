@@ -60,3 +60,6 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # Environment variables and secrets
 .env
+
+# Banco de dados SQLite local
+*.sqlite

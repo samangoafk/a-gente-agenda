@@ -18,3 +18,467 @@ app-root {
   width: 100%;
   height: 100%;
 }
+
+/* =========================================================
+   REGRAS GLOBAIS DE ACESSIBILIDADE (WCAG AA / AAA)
+   ========================================================= */
+
+/* 1. Foco visível reforçado para navegação por teclado (Tab) */
+:focus-visible {
+  outline: 3px solid #00a884 !important;
+  outline-offset: 2px !important;
+}
+
+/* 2. Escala de Fonte para Baixa Visão */
+html.a11y-fonte-grande {
+  font-size: 112.5% !important; /* ~18px base */
+}
+
+html.a11y-fonte-extra {
+  font-size: 125% !important; /* ~20px base */
+}
+
+/* 3. Filtros Científicos para Daltonismo */
+html.a11y-protanopia body {
+  filter: url(#filtro-protanopia);
+}
+
+html.a11y-deuteranopia body {
+  filter: url(#filtro-deuteranopia);
+}
+
+html.a11y-tritanopia body {
+  filter: url(#filtro-tritanopia);
+}
+
+/* 4. Redução de Movimento */
+html.a11y-reduzir-movimento *,
+html.a11y-reduzir-movimento *::before,
+html.a11y-reduzir-movimento *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* 5. Modo Alto Contraste (WCAG AAA - Contraste máximo Preto + Branco + Amarelo Ouro) */
+html.a11y-alto-contraste,
+html.a11y-alto-contraste body,
+html.a11y-alto-contraste .pagina-salas,
+html.a11y-alto-contraste .pagina-agendamentos,
+html.a11y-alto-contraste .pagina-indicadores,
+html.a11y-alto-contraste .pagina-coordenador,
+html.a11y-alto-contraste .conteudo-salas {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.a11y-alto-contraste header,
+html.a11y-alto-contraste .card-sala,
+html.a11y-alto-contraste .card-topo,
+html.a11y-alto-contraste .card-conteudo,
+html.a11y-alto-contraste .card-rodape,
+html.a11y-alto-contraste .card-agendamento,
+html.a11y-alto-contraste .wrapper-card-sala,
+html.a11y-alto-contraste .rodape-tecnico-sala,
+html.a11y-alto-contraste .card-kpi,
+html.a11y-alto-contraste .painel-analitico,
+html.a11y-alto-contraste .barra-ferramentas,
+html.a11y-alto-contraste .botoes-categoria,
+html.a11y-alto-contraste .popover-calendario,
+html.a11y-alto-contraste .popover-notificacoes,
+html.a11y-alto-contraste .estado-vazio,
+html.a11y-alto-contraste .popover-a11y,
+html.a11y-alto-contraste .modal-card,
+html.a11y-alto-contraste .modal-manut-card {
+  background-color: #0a0a0a !important;
+  color: #ffffff !important;
+}
+
+html.a11y-alto-contraste header,
+html.a11y-alto-contraste .card-agendamento,
+html.a11y-alto-contraste .wrapper-card-sala,
+html.a11y-alto-contraste .card-kpi,
+html.a11y-alto-contraste .painel-analitico,
+html.a11y-alto-contraste .barra-ferramentas,
+html.a11y-alto-contraste .popover-calendario,
+html.a11y-alto-contraste .popover-notificacoes,
+html.a11y-alto-contraste .estado-vazio,
+html.a11y-alto-contraste .popover-a11y,
+html.a11y-alto-contraste .modal-card,
+html.a11y-alto-contraste .modal-manut-card {
+  border: 2px solid #ffd60a !important;
+}
+
+html.a11y-alto-contraste .rodape-tecnico-sala,
+html.a11y-alto-contraste .card-rodape {
+  border-top: 1px solid #ffd60a !important;
+}
+
+/* Badges, Tags, Chips e Ícones com fundo escuro e contraste nítido */
+html.a11y-alto-contraste .badge-status,
+html.a11y-alto-contraste .tag-infra,
+html.a11y-alto-contraste .icone-tipo,
+html.a11y-alto-contraste .alerta-manutencao {
+  background-color: #171717 !important;
+  color: #ffd60a !important;
+  border: 1px solid #ffd60a !important;
+}
+
+html.a11y-alto-contraste .badge-status .ponto {
+  background-color: #ffd60a !important;
+}
+
+/* Botões, Inputs e Links */
+html.a11y-alto-contraste button,
+html.a11y-alto-contraste select,
+html.a11y-alto-contraste input,
+html.a11y-alto-contraste textarea {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffd60a !important;
+}
+
+html.a11y-alto-contraste button.ativo,
+html.a11y-alto-contraste button.selecionado,
+html.a11y-alto-contraste .chip-recurso.ativo,
+html.a11y-alto-contraste .btn-categoria.ativo,
+html.a11y-alto-contraste .celula-dia.selecionado {
+  background-color: #ffd60a !important;
+  color: #000000 !important;
+}
+
+html.a11y-alto-contraste button.ativo *,
+html.a11y-alto-contraste button.selecionado *,
+html.a11y-alto-contraste .chip-recurso.ativo *,
+html.a11y-alto-contraste .btn-categoria.ativo *,
+html.a11y-alto-contraste .celula-dia.selecionado * {
+  color: #000000 !important;
+}
+
+html.a11y-alto-contraste h1,
+html.a11y-alto-contraste h2,
+html.a11y-alto-contraste h3,
+html.a11y-alto-contraste p,
+html.a11y-alto-contraste span,
+html.a11y-alto-contraste label,
+html.a11y-alto-contraste strong,
+html.a11y-alto-contraste a {
+  color: #ffffff !important;
+}
+
+html.a11y-alto-contraste :focus-visible {
+  outline: 3px solid #ffd60a !important;
+}
+
+/* =========================================================
+   MICROINTERAÇÕES & ANIMAÇÕES DE INTERFACE (SAAS MOTION)
+   ========================================================= */
+
+@keyframes surgirCard {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes abrirPopover {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes abrirModal {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulsoDisponivel {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes pulsoAlerta {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+@keyframes bellRing {
+  0%, 55%, 100% {
+    transform: rotate(0deg);
+  }
+  60% {
+    transform: rotate(15deg);
+  }
+  65% {
+    transform: rotate(-13deg);
+  }
+  70% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-7deg);
+  }
+  80% {
+    transform: rotate(4deg);
+  }
+  85% {
+    transform: rotate(0deg);
+  }
+}
+
+/* 1. Entrada em cascata nos cards de Salas e KPIs */
+.wrapper-card-sala,
+.card-kpi {
+  animation: surgirCard 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s ease,
+              border-color 0.24s ease;
+}
+
+.wrapper-card-sala:nth-child(1), .card-kpi:nth-child(1) { animation-delay: 0.03s; }
+.wrapper-card-sala:nth-child(2), .card-kpi:nth-child(2) { animation-delay: 0.09s; }
+.wrapper-card-sala:nth-child(3), .card-kpi:nth-child(3) { animation-delay: 0.15s; }
+.wrapper-card-sala:nth-child(4), .card-kpi:nth-child(4) { animation-delay: 0.21s; }
+.wrapper-card-sala:nth-child(5) { animation-delay: 0.27s; }
+.wrapper-card-sala:nth-child(6) { animation-delay: 0.33s; }
+
+/* 2. Elevação magnética nos cards + Micro-slide nas setas */
+.wrapper-card-sala:hover,
+.card-kpi:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 30px -10px rgba(15, 23, 42, 0.12);
+  border-color: #5eead4;
+}
+
+.wrapper-card-sala .seta {
+  display: inline-block;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wrapper-card-sala:hover .seta {
+  transform: translateX(5px);
+}
+
+/* 3. Pulso vivo (Live Beacon) no indicador "Disponível" e no Sininho */
+.badge-status.livre .ponto {
+  animation: pulsoDisponivel 2.2s infinite;
+}
+
+.badge-sino-alerta {
+  animation: pulsoAlerta 2s infinite;
+}
+
+/* 4. Balanço discreto (Bell Ring) no ícone do sino */
+.icone-sino {
+  transform-origin: 50% 12%;
+}
+
+.icone-sino.tem-alerta {
+  animation: bellRing 4.5s ease-in-out infinite;
+}
+
+/* 5. Abertura suave de popovers e modais */
+.popover-calendario,
+.popover-a11y,
+.popover-notificacoes {
+  transform-origin: top right;
+  animation: abrirPopover 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.popover-calendario {
+  transform-origin: top left;
+}
+
+.modal-manut-card,
+.modal-card {
+  animation: abrirModal 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* =========================================================
+   TOP LOADING BAR + SHIMMER IA + VIEW TRANSITIONS
+   ========================================================= */
+
+@keyframes fadeInPagina {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOutPagina {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: 160ms cubic-bezier(0.4, 0, 1, 1) both fadeOutPagina;
+}
+
+::view-transition-new(root) {
+  animation: 260ms cubic-bezier(0, 0, 0.2, 1) both fadeInPagina;
+}
+
+@keyframes progressoTopo {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  65% {
+    transform: scaleX(0.85);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.top-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #00a884, #5eead4, #0d9488);
+  box-shadow: 0 0 10px rgba(0, 168, 132, 0.65);
+  transform-origin: left center;
+  z-index: 99999;
+  pointer-events: none;
+  animation: progressoTopo 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes shimmerDiagonal {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  45%, 100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.banner-ia-sugestao,
+.btn-aceitar-ia {
+  position: relative;
+  overflow: hidden;
+}
+
+.banner-ia-sugestao::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(94, 234, 212, 0.14) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: shimmerDiagonal 4.2s ease-in-out infinite;
+}
+
+.btn-aceitar-ia::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: shimmerDiagonal 3.2s ease-in-out infinite;
+}
+
+html.a11y-reduzir-movimento::view-transition-old(root),
+html.a11y-reduzir-movimento::view-transition-new(root) {
+  animation: none !important;
+}
+
+/* =========================================================
+   ANIMAÇÕES DE BARRAS KPI & DESLIZE DE APROVAÇÃO/RECUSA
+   ========================================================= */
+
+@keyframes preencherBarraCalor {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.barra-animada {
+  transform-origin: left center;
+  animation: preencherBarraCalor 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card-solicitacao {
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.45s ease,
+              border-color 0.25s ease,
+              background-color 0.25s ease,
+              box-shadow 0.25s ease !important;
+}
+
+.card-solicitacao.card-saindo-aprovado {
+  transform: translateX(90px) scale(0.97) !important;
+  opacity: 0 !important;
+  border-color: #10b981 !important;
+  background-color: #d1fae5 !important;
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.22) !important;
+  pointer-events: none;
+}
+
+.card-solicitacao.card-saindo-recusado {
+  transform: translateX(-90px) scale(0.97) !important;
+  opacity: 0 !important;
+  border-color: #ef4444 !important;
+  background-color: #fee2e2 !important;
+  box-shadow: 0 10px 25px rgba(239, 68, 68, 0.22) !important;
+  pointer-events: none;
+}

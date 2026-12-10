@@ -1,5 +1,4 @@
 <div class="login-container">
-  <!-- painel esquerdo escuro do balacobaco -->
   <aside class="painel-lateral">
     <div class="marca">
       <div class="icone-marca">
@@ -20,7 +19,6 @@
 
       <form class="formulario-login" (ngSubmit)="entrar()" [formGroup]="formulario">
         
-        <!-- Mensagem de erro geral de autenticação -->
         @if (erroLogin()) {
           <div class="alerta-erro-geral">
             E-mail ou senha incorretos.
@@ -95,8 +93,14 @@
       </form>
     </div>
 
-    <footer class="rodape-login">
-      Precisa de ajuda? <a href="#">Fale com a secretaria</a>
+    <footer class="rodape-login" style="display: flex; flex-direction: column; gap: 6px; text-align: center;">
+      <div>Precisa de ajuda? <a href="#">Fale com a secretaria</a></div>
+      <div style="font-size: 0.75rem; color: #94a3b8;">
+        Ao acessar, você concorda com nossos 
+        <a href="#" (click)="abrirModalLgpd($event)" style="color: #00a884; font-weight: 600; text-decoration: underline;">
+          Termos de Uso &amp; Política LGPD
+        </a>.
+      </div>
     </footer>
   </aside>
 
@@ -153,3 +157,67 @@
     </div>
   </main>
 </div>
+
+<!-- MODAL DE TERMOS DE USO E GOVERNANÇA LGPD -->
+@if (exibirModalLgpd()) {
+  <div
+    (click)="fecharModalLgpd()"
+    style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-lgpd"
+      (click)="$event.stopPropagation()"
+      style="background: #ffffff; color: #0f172a; border-radius: 16px; max-width: 580px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25); overflow: hidden;">
+      
+      <div style="padding: 20px 24px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;">
+        <div>
+          <span style="font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; color: #0d9488; text-transform: uppercase;">
+            GOVERNANÇA &amp; CONFORMIDADE · LEI Nº 13.709/2018
+          </span>
+          <h2 id="titulo-lgpd" style="margin: 4px 0 0; font-size: 1.2rem; color: #0f172a;">
+            Termos de Uso e Política de Privacidade (LGPD)
+          </h2>
+        </div>
+        <button
+          type="button"
+          (click)="fecharModalLgpd()"
+          aria-label="Fechar janela"
+          style="background: none; border: none; font-size: 1.4rem; color: #64748b; cursor: pointer; padding: 4px 8px;">
+          ×
+        </button>
+      </div>
+
+      <div style="padding: 20px 24px; overflow-y: auto; font-size: 0.88rem; line-height: 1.6; color: #334155; display: flex; flex-direction: column; gap: 14px;">
+        <section>
+          <strong style="color: #0f172a; display: block; margin-bottom: 4px;">1. Finalidade e Minimização de Dados (Art. 6º, III)</strong>
+          O sistema <strong>A-Gente Agenda</strong> coleta exclusivamente dados funcionais indispensáveis para a gestão acadêmica e operacional de espaços físicos: <em>nome completo, e-mail institucional, perfil de acesso (Docente/Coordenação) e histórico de reservas</em>. Nenhum dado pessoal sensível é coletado.
+        </section>
+
+        <section>
+          <strong style="color: #0f172a; display: block; margin-bottom: 4px;">2. Base Legal de Tratamento (Art. 7º, V e IX)</strong>
+          O tratamento das informações fundamenta-se na execução de procedimentos administrativos institucionais e no legítimo interesse de otimização da infraestrutura física, prevenção de conflitos de horário e prestação de contas interna.
+        </section>
+
+        <section>
+          <strong style="color: #0f172a; display: block; margin-bottom: 4px;">3. Trilha de Auditoria e Rastreabilidade</strong>
+          Todas as solicitações, aprovações, recusas e registros de manutenção técnica permanecem armazenados em banco de dados institucional (SQLite/Servidor Corporativo) com controle de acesso baseado em perfil (RBAC), garantindo integridade para relatórios de auditoria interna.
+        </section>
+
+        <section>
+          <strong style="color: #0f172a; display: block; margin-bottom: 4px;">4. Segurança, Retenção e Direitos do Titular (Art. 18)</strong>
+          Os dados são utilizados estritamente para comunicações operacionais (notificações internas e e-mails de status de reserva), nunca sendo comercializados ou compartilhados com terceiros externos. O titular pode solicitar revisão ou atualização cadastral diretamente à Coordenação/Secretaria.
+        </section>
+      </div>
+
+      <div style="padding: 14px 24px; border-top: 1px solid #e2e8f0; background: #f8fafc; display: flex; justify-content: flex-end;">
+        <button
+          type="button"
+          (click)="fecharModalLgpd()"
+          style="background: #0d9488; color: #ffffff; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer;">
+          Entendi e Concordo
+        </button>
+      </div>
+    </div>
+  </div>
+}

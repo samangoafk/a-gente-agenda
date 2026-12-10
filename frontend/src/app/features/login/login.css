@@ -6,7 +6,7 @@
   padding: 0;
 }
 
-/* = painel escuro (esquerda pt)= */
+/* = Painel Esquerdo Escuro = */
 .painel-lateral {
   width: 440px;
   min-width: 400px;
@@ -68,9 +68,6 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-}
-small{
-  color: red;
 }
 
 .grupo-campo {
@@ -150,7 +147,7 @@ small{
   font-weight: 500;
 }
 
-/* = Painel da Direita(Bolsonaro) =*/
+/* = Painel Direito Claro = */
 .apresentacao-visual {
   flex: 1;
   background-color: #b5d9ce;
@@ -324,6 +321,7 @@ small{
     width: 100%;
   }
 }
+
 /* = Estilos de Validação de Erro = */
 .grupo-campo small {
   color: #f87171;

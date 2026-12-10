@@ -9,7 +9,34 @@
       </div>
     </div>
 
-    <!-- Barra de Ferramentas / Calendário -->
+    @if (feedbackOcorrencia(); as msg) {
+      <div style="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:12px 16px;border-radius:12px;margin-bottom:16px;font-size:0.88rem;font-weight:600;">
+        ✓ {{ msg }}
+      </div>
+    }
+
+    @if (sugestaoInteligente(); as sug) {
+      <div class="banner-ia-sugestao">
+        <div class="ia-icone">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="ia-conteudo">
+          <span class="ia-tag">RECOMENDAÇÃO INTELIGENTE DE ALOCAÇÃO</span>
+          <p>
+            <strong>{{ sug.salaOcupadaNome }}</strong> {{ sug.motivo }}. 
+            O ambiente <strong>{{ sug.salaAlternativa.nome }}</strong> possui infraestrutura compatível 
+            ({{ sug.salaAlternativa.recursos.join(', ') }}) e está livre!
+          </p>
+        </div>
+        <button type="button" class="btn-aceitar-ia" (click)="aceitarSugestaoInteligente(sug.salaAlternativa)">
+          Reservar {{ sug.salaAlternativa.nome }} →
+        </button>
+      </div>
+    }
+
+    <!-- Barra de Ferramentas / Calendário com Feriados Mapeados -->
     <div class="barra-ferramentas">
       <div class="filtro-data-container">
         <div class="filtro-data" (click)="toggleCalendario()">
@@ -44,12 +71,23 @@
               class="celula-dia"
               [class.fora-mes]="!dia.mesAtual"
               [class.desabilitado]="dia.desabilitado"
+              [class.feriado]="dia.nomeFeriado"
               [class.selecionado]="dia.selecionado"
               [class.hoje]="dia.hoje"
+              [attr.title]="dia.nomeFeriado ? 'Feriado: ' + dia.nomeFeriado + ' (Indisponível)' : null"
               [disabled]="dia.desabilitado"
               (click)="selecionarData(dia)">
-              {{ dia.numeroDia }}
+              <span>{{ dia.numeroDia }}</span>
+              <span *ngIf="dia.nomeFeriado" class="traco-feriado"></span>
             </button>
+          </div>
+
+          <!-- Lista de Feriados do Mês (Etiqueta Verde com Letras Brancas igual ao calendário mobile) -->
+          <div *ngIf="feriadosDoMesExibido.length > 0" class="lista-feriados-mes">
+            <div *ngFor="let f of feriadosDoMesExibido" class="badge-feriado-mobile">
+              <span class="badge-feriado-data">{{ f.dia }}</span>
+              <span class="badge-feriado-nome">{{ f.nome }}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -58,37 +96,89 @@
     <div class="cabecalho-lista">
       <div>
         <h2>Salas e laboratórios</h2>
-        <p>Escolha um ambiente para consultar os horários disponíveis.</p>
+        <p>Filtre por infraestrutura ou escolha um ambiente para consultar os horários disponíveis.</p>
       </div>
 
       <div class="botoes-categoria">
         <button 
           class="btn-categoria" 
-          [class.ativo]="filtroAtual === 'todos'" 
+          [class.ativo]="filtroAtual() === 'todos'" 
           (click)="alterarFiltro('todos')">
           Todos
         </button>
         <button 
           class="btn-categoria" 
-          [class.ativo]="filtroAtual === 'livre'" 
+          [class.ativo]="filtroAtual() === 'livre'" 
           (click)="alterarFiltro('livre')">
           Disponíveis
         </button>
       </div>
     </div>
 
-    <!-- Cards de Salas -->
+    <div class="barra-recursos">
+      <span class="rotulo-recursos">Infraestrutura:</span>
+      @for (recurso of opcoesRecursos; track recurso) {
+        <button
+          type="button"
+          class="chip-recurso"
+          [class.ativo]="recursoSelecionado() === recurso"
+          (click)="selecionarRecurso(recurso)">
+          {{ recurso }}
+        </button>
+      }
+    </div>
+
     <div class="grade-salas">
-      <app-card-status-sala
-        *ngFor="let sala of salasExibidas"
-        [id]="sala.id"
-        [nome]="sala.nome"
-        [tipo]="sala.tipo"
-        [capacidade]="sala.capacidade"
-        [status]="sala.status"
-        [proximoHorario]="sala.proximoHorario"
-        (reservar)="abrirModalReserva($event)">
-      </app-card-status-sala>
+      @for (sala of salasExibidas(); track sala.id) {
+        <div class="wrapper-card-sala">
+          <app-card-status-sala
+            [id]="sala.id"
+            [nome]="sala.nome"
+            [tipo]="sala.tipo"
+            [capacidade]="sala.capacidade"
+            [status]="sala.status"
+            [proximoHorario]="sala.proximoHorario"
+            (reservar)="abrirModalReserva($event)">
+          </app-card-status-sala>
+
+          <div class="rodape-tecnico-sala">
+            <div class="tags-infra">
+              @for (rec of sala.recursos; track rec) {
+                <span class="tag-infra">{{ rec }}</span>
+              }
+            </div>
+
+            @if (sala.status === 'manutencao') {
+              <div class="alerta-manutencao">
+                <span>⚠️ {{ sala.motivoManutencao || 'Em manutenção' }}</span>
+                @if (perfilUsuario === 'Coordenador') {
+                  <button type="button" class="btn-liberar-sala" (click)="liberarSalaManutencao(sala.id)">
+                    Liberar sala
+                  </button>
+                }
+              </div>
+            } @else if (sala.ocorrenciaAberta; as oc) {
+              <div class="alerta-manutencao">
+                <span>🔧 Chamado técnico: {{ oc.motivo }}</span>
+                @if (perfilUsuario === 'Coordenador') {
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="btn-liberar-sala" style="background:#d97706;" (click)="bloquearSalaPeloCoordenador(sala)">
+                      Interditar
+                    </button>
+                    <button type="button" class="btn-liberar-sala" (click)="dispensarOcorrencia(oc.id)">
+                      OK
+                    </button>
+                  </div>
+                }
+              </div>
+            } @else {
+              <button type="button" class="btn-reportar-manutencao" (click)="abrirModalManutencao(sala)">
+                Reportar problema técnico
+              </button>
+            }
+          </div>
+        </div>
+      }
     </div>
   </main>
 
@@ -100,4 +190,36 @@
     (confirmar)="confirmarReservaModal()"
     (escolherOutraData)="alterarDataModal()">
   </app-pop-up-reserva-sala>
+
+  @if (salaParaManutencao(); as salaManut) {
+    <div class="modal-manut-overlay" (click)="fecharModalManutencao()">
+      <div class="modal-manut-card" (click)="$event.stopPropagation()">
+        <span class="tag-sms">GOVERNANÇA & MANUTENÇÃO</span>
+        <h3>
+          {{ perfilUsuario === 'Coordenador' ? 'Interditar ' + salaManut.nome : 'Reportar ocorrência em ' + salaManut.nome }}
+        </h3>
+        <p>
+          @if (perfilUsuario === 'Coordenador') {
+            O ambiente ficará bloqueado como <strong>Em manutenção</strong> até a conclusão do reparo.
+          } @else {
+            Um chamado técnico será enviado ao <strong>Coordenador</strong> (via painel e notificação) para vistoria, sem bloquear imediatamente o ambiente.
+          }
+        </p>
+
+        <input
+          type="text"
+          class="input-motivo-manut"
+          [value]="motivoManutencaoInput()"
+          (input)="atualizarMotivoManutencao($event)"
+          placeholder="Ex: Projetor sem sinal HDMI / Ar-condicionado pingando" />
+
+        <div class="acoes-modal-manut">
+          <button type="button" class="btn-cancelar-manut" (click)="fecharModalManutencao()">Cancelar</button>
+          <button type="button" class="btn-confirmar-manut" (click)="confirmarManutencao()">
+            {{ perfilUsuario === 'Coordenador' ? 'Confirmar Bloqueio' : 'Enviar Chamado' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </div>

@@ -120,7 +120,23 @@ export class Agendamentos implements OnInit {
   }
 
   private atualizarDisponibilidadePorHorario(): void {
+    const d = this.dataSelecionada;
+    const dataIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const reservasReais = this.salasService.todosAgendamentos().filter(
+      (a) => Number(a.salaId) === Number(this.salaId) && a.data === dataIso && a.status !== 'Cancelado'
+    );
+
     this.horarios = this.horarios.map((slot) => {
+      const reservaNoSlot = reservasReais.find((r) => r.horario?.startsWith(slot.inicio));
+      if (reservaNoSlot) {
+        return {
+          ...slot,
+          livre: false,
+          professor: reservaNoSlot.professorNome,
+          disciplina: reservaNoSlot.materia
+        };
+      }
+
       if (this.isSlotPassado(slot)) {
         return {
           ...slot,
