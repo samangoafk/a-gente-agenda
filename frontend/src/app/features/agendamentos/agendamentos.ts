@@ -1,9 +1,12 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom, TimeoutError } from 'rxjs';
 import { Header } from '../../shared/components/header/header';
 import { SalasService } from '../../core/services/salas.services';
 import { AuthService } from '../../core/services/auth.services';
+import { NotificacaoService } from '../../core/services/notificacao.services';
 
 interface SlotHorario {
   inicio: string;
@@ -25,6 +28,7 @@ export class Agendamentos implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private authService = inject(AuthService);
+  private notificacaoService = inject(NotificacaoService);
   private salasService = inject(SalasService);
   private cdr = inject(ChangeDetectorRef);
 
@@ -37,8 +41,12 @@ export class Agendamentos implements OnInit {
   dataCurtaFormatada: string = '';
 
   mostrarModalSucesso: boolean = false;
+  avisoEmail: string = '';
   enviando: boolean = false;
-  materia: string = '';
+
+  get materia(): string {
+    return this.authService.usuarioLogado()?.materia ?? '';
+  }
 
   descricaoAberta: boolean = false;
   descricao: string = '';
@@ -55,8 +63,6 @@ export class Agendamentos implements OnInit {
   horarioSelecionado: SlotHorario | null = null;
 
   ngOnInit(): void {
-    this.materia = this.authService.usuarioLogado()?.materia ?? '';
-
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.salaId = Number(idParam);
@@ -180,6 +186,7 @@ export class Agendamentos implements OnInit {
     }
 
     this.enviando = true;
+    this.avisoEmail = '';
     this.cdr.detectChanges();
 
     try {
@@ -196,6 +203,7 @@ export class Agendamentos implements OnInit {
         tipo: this.salaTipo.toUpperCase(),
         professorId: usuario.id,
         professorNome: usuario.nome,
+        professorEmail: usuario.login,
         materia: this.materia,
         data: `${ano}-${mesNum}-${diaNum}`,
         dataFormatada,
@@ -206,21 +214,27 @@ export class Agendamentos implements OnInit {
         descricao: this.descricao.trim() || undefined
       });
 
-      await fetch('http://localhost:3001/email/agendamento', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const resultado = (await firstValueFrom(
+        this.notificacaoService.enviarEmailAgendamento({
           professorNome: usuario.nome,
           professorEmail: usuario.login,
-          coordenadorEmail: 'yurim.contato@gmail.com',
           sala: this.salaNome,
           materia: this.materia,
           dataHorario: `${dataFormatada} • ${horario}`,
           descricao: this.descricao.trim() || 'Nenhuma observação adicional informada.'
         })
-      });
+      )) as { sucesso?: boolean };
+
+      this.avisoEmail = resultado?.sucesso
+        ? ''
+        : 'Reserva registrada, mas houve falha parcial no envio das notificações por e-mail.';
     } catch (erro) {
       console.error('Erro ao disparar e-mails:', erro);
+      if (erro instanceof TimeoutError || (erro instanceof HttpErrorResponse && erro.status === 0)) {
+        this.avisoEmail = 'Reserva salva localmente, mas o servidor de e-mail está indisponível no momento.';
+      } else {
+        this.avisoEmail = 'Reserva registrada, mas não foi possível enviar o comprovante por e-mail.';
+      }
     } finally {
       this.enviando = false;
       this.mostrarModalSucesso = true;

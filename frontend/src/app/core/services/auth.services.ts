@@ -63,7 +63,14 @@ export class AuthService {
       return null;
     }
     const salvo = localStorage.getItem('usuarioLogado');
-    return salvo ? JSON.parse(salvo) : null;
+    if (!salvo) return null;
+
+    try {
+      return JSON.parse(salvo);
+    } catch {
+      localStorage.removeItem('usuarioLogado');
+      return null;
+    }
   }
 
   login(login: string, senha: string): boolean {
@@ -116,4 +123,7 @@ export class AuthService {
   obterIniciais(): string {
     return this.iniciais();
   }
+  obterEmailPorId(id: number): string | undefined {
+  return this.usuariosMock.find((u) => Number(u.id) === Number(id))?.login;
+}
 }
