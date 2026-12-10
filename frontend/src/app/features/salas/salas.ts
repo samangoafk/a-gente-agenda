@@ -66,6 +66,9 @@ export class Salas implements OnInit, OnDestroy {
 
   readonly opcoesRecursos = ['Todos', '30 PCs', 'Projetor', 'Acessibilidade PCD', 'Ar-condicionado'];
 
+  // Quantidade total de horários disponíveis por dia na tela de agendamentos
+  private readonly totalHorariosPorDia = 6;
+
   sugestaoInteligente = signal<{
     salaOcupadaNome: string;
     motivo: string;
@@ -84,10 +87,17 @@ export class Salas implements OnInit, OnDestroy {
     { id: 5, nome: 'Sala de Aula 104', tipo: 'Sala Teórica', capacidade: 40, recursos: ['Projetor', 'Quadro Branco', 'Ar-condicionado'], manutencao: false }
   ];
 
+  private formatarDataIso(data: Date): string {
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  }
+
   listaSalas = computed<SalaExibicao[]>(() => {
     const salasBanco = this.salasService.salas();
     const baseSalas = salasBanco.length > 0 ? salasBanco : this.salasFallback;
-    const dataIso = this.dataReservaSelecionada().toISOString().split('T')[0];
+    const dataIso = this.formatarDataIso(this.dataReservaSelecionada());
     const agendamentos = this.salasService.todosAgendamentos();
     const ocorrencias = this.salasService.ocorrenciasTecnicas().filter(o => !o.resolvida);
 
@@ -95,7 +105,7 @@ export class Salas implements OnInit, OnDestroy {
       const recursosLimpos = (s.recursos || []).map(r => r === 'Projetor 4K' ? 'Projetor' : r);
       const ocorrenciaAberta = ocorrencias.find(o => Number(o.salaId) === Number(s.id));
 
-      if (s.manutencao) {
+      if (this.salasService.estaEmManutencaoNaData(s, dataIso)) {
         return {
           id: s.id,
           nome: s.nome,
@@ -103,23 +113,25 @@ export class Salas implements OnInit, OnDestroy {
           capacidade: s.capacidade,
           status: 'manutencao',
           recursos: recursosLimpos,
-          motivoManutencao: s.motivoManutencao,
+          motivoManutencao: this.salasService.obterMotivoManutencaoNaData(s, dataIso),
           ocorrenciaAberta
         };
       }
 
-      const reservaNoDia = agendamentos.find(
+      const reservasNoDia = agendamentos.filter(
         (a) => Number(a.salaId) === Number(s.id) && a.data === dataIso && a.status !== 'Cancelado'
       );
 
-      if (reservaNoDia) {
+      const horariosOcupados = new Set(reservasNoDia.map((a) => a.horario));
+
+      if (horariosOcupados.size >= this.totalHorariosPorDia) {
         return {
           id: s.id,
           nome: s.nome,
           tipo: s.tipo,
           capacidade: s.capacidade,
           status: 'ocupado',
-          proximoHorario: reservaNoDia.horario,
+          proximoHorario: reservasNoDia[0]?.horario,
           recursos: recursosLimpos,
           ocorrenciaAberta
         };
@@ -384,7 +396,7 @@ export class Salas implements OnInit, OnDestroy {
     if (!sala) return;
 
     if (sala.status === 'ocupado' || sala.status === 'manutencao') {
-      const dataIso = this.dataReservaSelecionada().toISOString().split('T')[0];
+      const dataIso = this.formatarDataIso(this.dataReservaSelecionada());
       const alternativa = this.salasService.sugerirSalaAlternativa(
         sala.id,
         dataIso,
@@ -397,7 +409,7 @@ export class Salas implements OnInit, OnDestroy {
           motivo:
             sala.status === 'manutencao'
               ? `em manutenção preventiva (${sala.motivoManutencao || 'verificação técnica'})`
-              : `já possui reserva neste dia`,
+              : `está com todos os horários ocupados neste dia`,
           salaAlternativa: alternativa
         });
       }
@@ -413,7 +425,7 @@ export class Salas implements OnInit, OnDestroy {
 
   aceitarSugestaoInteligente(salaAlt: SalaInfo): void {
     this.sugestaoInteligente.set(null);
-    const dataIso = this.dataReservaSelecionada().toISOString().split('T')[0];
+    const dataIso = this.formatarDataIso(this.dataReservaSelecionada());
     this.router.navigate(['/agendamentos', salaAlt.id], {
       queryParams: { data: dataIso, nome: salaAlt.nome, tipo: salaAlt.tipo }
     });
@@ -428,7 +440,7 @@ export class Salas implements OnInit, OnDestroy {
     this.exibirModal = false;
     if (this.salaSelecionadaId) {
       const sala = this.listaSalas().find((s) => s.id === this.salaSelecionadaId);
-      const dataIso = this.dataReservaSelecionada().toISOString().split('T')[0];
+      const dataIso = this.formatarDataIso(this.dataReservaSelecionada());
       this.router.navigate(['/agendamentos', this.salaSelecionadaId], {
         queryParams: { data: dataIso, nome: sala?.nome, tipo: sala?.tipo }
       });
@@ -480,6 +492,7 @@ export class Salas implements OnInit, OnDestroy {
   }
 
   liberarSalaManutencao(salaId: number): void {
-    this.salasService.resolverManutencao(salaId);
+    const dataIso = this.formatarDataIso(this.dataReservaSelecionada());
+    this.salasService.resolverManutencao(salaId, dataIso);
   }
 }

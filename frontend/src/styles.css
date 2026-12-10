@@ -64,50 +64,80 @@ html.a11y-reduzir-movimento *::after {
 /* 5. Modo Alto Contraste (WCAG AAA - Contraste máximo Preto + Branco + Amarelo Ouro) */
 html.a11y-alto-contraste,
 html.a11y-alto-contraste body,
-html.a11y-alto-contraste .pagina-salas,
-html.a11y-alto-contraste .pagina-agendamentos,
-html.a11y-alto-contraste .pagina-indicadores,
-html.a11y-alto-contraste .pagina-coordenador,
-html.a11y-alto-contraste .conteudo-salas {
+html.a11y-alto-contraste main,
+html.a11y-alto-contraste section,
+html.a11y-alto-contraste [class*="pagina-"],
+html.a11y-alto-contraste [class*="conteudo-"],
+html.a11y-alto-contraste [class*="container-"],
+html.a11y-alto-contraste [class*="perfil"] {
   background-color: #000000 !important;
   color: #ffffff !important;
 }
 
+/* Todos os cards, blocos internos, campos bloqueados e popovers em preto profundo */
 html.a11y-alto-contraste header,
-html.a11y-alto-contraste .card-sala,
+html.a11y-alto-contraste [class*="card"],
+html.a11y-alto-contraste [class*="painel"],
+html.a11y-alto-contraste [class*="box"],
+html.a11y-alto-contraste [class*="bloco"],
+html.a11y-alto-contraste [class*="campo-"],
+html.a11y-alto-contraste [class*="materia"],
+html.a11y-alto-contraste [class*="descricao"],
+html.a11y-alto-contraste [class*="observacao"],
+html.a11y-alto-contraste [class*="motivo"],
+html.a11y-alto-contraste [class*="detalhe"],
+html.a11y-alto-contraste [class*="resumo"],
+html.a11y-alto-contraste [class*="popover"],
+html.a11y-alto-contraste .popover-notificacoes *,
+html.a11y-alto-contraste [class*="notif"],
+html.a11y-alto-contraste [class*="modal"],
+html.a11y-alto-contraste [class*="dropdown"],
+html.a11y-alto-contraste [class*="menu-"],
+html.a11y-alto-contraste [class*="feriado"],
+html.a11y-alto-contraste [class*="celula"],
+html.a11y-alto-contraste .rodape-tecnico-sala,
+html.a11y-alto-contraste .estado-operacional-ok,
+html.a11y-alto-contraste .item-alerta-sms,
+html.a11y-alto-contraste .barra-ferramentas,
+html.a11y-alto-contraste .botoes-categoria,
+html.a11y-alto-contraste .estado-vazio {
+  background-color: #0a0a0a !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* Bordas amarelo ouro nos containers principais */
+html.a11y-alto-contraste header,
+html.a11y-alto-contraste [class*="card"],
+html.a11y-alto-contraste [class*="painel"],
+html.a11y-alto-contraste [class*="popover"],
+html.a11y-alto-contraste [class*="modal"],
+html.a11y-alto-contraste [class*="dropdown"],
+html.a11y-alto-contraste [class*="campo-"],
+html.a11y-alto-contraste [class*="materia"],
+html.a11y-alto-contraste [class*="descricao"],
+html.a11y-alto-contraste [class*="observacao"],
+html.a11y-alto-contraste [class*="motivo"],
+html.a11y-alto-contraste .estado-operacional-ok,
+html.a11y-alto-contraste .item-alerta-sms,
+html.a11y-alto-contraste .barra-ferramentas,
+html.a11y-alto-contraste .estado-vazio {
+  border: 2px solid #ffd60a !important;
+}
+
+/* Evita borda dupla em sub-elementos internos */
+html.a11y-alto-contraste .popover-notificacoes *,
 html.a11y-alto-contraste .card-topo,
 html.a11y-alto-contraste .card-conteudo,
 html.a11y-alto-contraste .card-rodape,
-html.a11y-alto-contraste .card-agendamento,
-html.a11y-alto-contraste .wrapper-card-sala,
-html.a11y-alto-contraste .rodape-tecnico-sala,
-html.a11y-alto-contraste .card-kpi,
-html.a11y-alto-contraste .painel-analitico,
-html.a11y-alto-contraste .barra-ferramentas,
-html.a11y-alto-contraste .botoes-categoria,
-html.a11y-alto-contraste .popover-calendario,
-html.a11y-alto-contraste .popover-notificacoes,
-html.a11y-alto-contraste .estado-vazio,
-html.a11y-alto-contraste .popover-a11y,
-html.a11y-alto-contraste .modal-card,
-html.a11y-alto-contraste .modal-manut-card {
-  background-color: #0a0a0a !important;
-  color: #ffffff !important;
+html.a11y-alto-contraste .rodape-tecnico-sala {
+  border: none !important;
 }
 
-html.a11y-alto-contraste header,
-html.a11y-alto-contraste .card-agendamento,
-html.a11y-alto-contraste .wrapper-card-sala,
-html.a11y-alto-contraste .card-kpi,
-html.a11y-alto-contraste .painel-analitico,
-html.a11y-alto-contraste .barra-ferramentas,
-html.a11y-alto-contraste .popover-calendario,
-html.a11y-alto-contraste .popover-notificacoes,
-html.a11y-alto-contraste .estado-vazio,
-html.a11y-alto-contraste .popover-a11y,
-html.a11y-alto-contraste .modal-card,
-html.a11y-alto-contraste .modal-manut-card {
-  border: 2px solid #ffd60a !important;
+html.a11y-alto-contraste .popover-notificacoes > div:first-child,
+html.a11y-alto-contraste .popover-notificacoes header {
+  border-bottom: 1px solid #ffd60a !important;
 }
 
 html.a11y-alto-contraste .rodape-tecnico-sala,
@@ -115,28 +145,66 @@ html.a11y-alto-contraste .card-rodape {
   border-top: 1px solid #ffd60a !important;
 }
 
-/* Badges, Tags, Chips e Ícones com fundo escuro e contraste nítido */
-html.a11y-alto-contraste .badge-status,
-html.a11y-alto-contraste .tag-infra,
-html.a11y-alto-contraste .icone-tipo,
+/* Badges, Tags, Chips, Avatar, Contadores e Ícones */
+html.a11y-alto-contraste [class*="badge"],
+html.a11y-alto-contraste [class*="tag-"],
+html.a11y-alto-contraste [class*="icone-"],
+html.a11y-alto-contraste [class*="avatar"],
+html.a11y-alto-contraste [class*="vinculad"],
+html.a11y-alto-contraste .contador,
+html.a11y-alto-contraste .selo-ok,
 html.a11y-alto-contraste .alerta-manutencao {
   background-color: #171717 !important;
   color: #ffd60a !important;
   border: 1px solid #ffd60a !important;
 }
 
+html.a11y-alto-contraste svg {
+  stroke: #ffd60a !important;
+}
+
+html.a11y-alto-contraste button.ativo svg,
+html.a11y-alto-contraste button.selecionado svg,
+html.a11y-alto-contraste .btn-categoria.ativo svg {
+  stroke: #000000 !important;
+}
+
 html.a11y-alto-contraste .badge-status .ponto {
   background-color: #ffd60a !important;
 }
 
-/* Botões, Inputs e Links */
+/* Indicador de feriado no calendário (ponto/traço interno em Amarelo Ouro) */
+html.a11y-alto-contraste [class*="feriado"] [class*="ponto"],
+html.a11y-alto-contraste [class*="feriado"] [class*="indicador"],
+html.a11y-alto-contraste [class*="feriado"] [class*="dot"],
+html.a11y-alto-contraste [class*="feriado"] span:not(:first-child),
+html.a11y-alto-contraste [class*="celula"] [class*="ponto"],
+html.a11y-alto-contraste [class*="celula"] [class*="indicador"] {
+  background-color: #ffd60a !important;
+}
+
+/* Números e valores de destaque em Amarelo Ouro */
+html.a11y-alto-contraste .kpi-valor,
+html.a11y-alto-contraste .kpi-valor-texto,
+html.a11y-alto-contraste .info-resumo .valor {
+  color: #ffd60a !important;
+}
+
+/* Botões, Inputs, Selects e Links */
 html.a11y-alto-contraste button,
 html.a11y-alto-contraste select,
 html.a11y-alto-contraste input,
-html.a11y-alto-contraste textarea {
+html.a11y-alto-contraste textarea,
+html.a11y-alto-contraste a[class*="btn"],
+html.a11y-alto-contraste [class*="btn-"] {
   background-color: #000000 !important;
   color: #ffffff !important;
   border: 2px solid #ffd60a !important;
+}
+
+html.a11y-alto-contraste .campo-busca input {
+  border: none !important;
+  outline: none !important;
 }
 
 html.a11y-alto-contraste button.ativo,
@@ -156,15 +224,39 @@ html.a11y-alto-contraste .celula-dia.selecionado * {
   color: #000000 !important;
 }
 
+html.a11y-alto-contraste .celula-dia.selecionado [class*="ponto"],
+html.a11y-alto-contraste .celula-dia.selecionado [class*="indicador"],
+html.a11y-alto-contraste .celula-dia.selecionado span:not(:first-child) {
+  background-color: #000000 !important;
+}
+
+html.a11y-alto-contraste .btn-categoria.ativo .contador {
+  background-color: #000000 !important;
+  color: #ffd60a !important;
+  border-color: #000000 !important;
+}
+
+/* Textos gerais */
 html.a11y-alto-contraste h1,
 html.a11y-alto-contraste h2,
 html.a11y-alto-contraste h3,
+html.a11y-alto-contraste h4,
 html.a11y-alto-contraste p,
-html.a11y-alto-contraste span,
+html.a11y-alto-contraste span:not(.kpi-valor):not(.kpi-valor-texto):not(.valor):not(.contador),
 html.a11y-alto-contraste label,
 html.a11y-alto-contraste strong,
-html.a11y-alto-contraste a {
+html.a11y-alto-contraste a,
+html.a11y-alto-contraste div {
   color: #ffffff !important;
+}
+
+html.a11y-alto-contraste button.ativo,
+html.a11y-alto-contraste button.ativo *,
+html.a11y-alto-contraste button.selecionado,
+html.a11y-alto-contraste button.selecionado *,
+html.a11y-alto-contraste .btn-categoria.ativo,
+html.a11y-alto-contraste .btn-categoria.ativo * {
+  color: #000000 !important;
 }
 
 html.a11y-alto-contraste :focus-visible {
@@ -438,10 +530,6 @@ html.a11y-reduzir-movimento::view-transition-old(root),
 html.a11y-reduzir-movimento::view-transition-new(root) {
   animation: none !important;
 }
-
-/* =========================================================
-   ANIMAÇÕES DE BARRAS KPI & DESLIZE DE APROVAÇÃO/RECUSA
-   ========================================================= */
 
 @keyframes preencherBarraCalor {
   from {

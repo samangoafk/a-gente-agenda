@@ -12,6 +12,7 @@ export interface SalaInfo {
   recursos: string[];
   manutencao: boolean;
   motivoManutencao?: string | null;
+  datasManutencao?: string[];
 }
 
 export interface AgendamentoCompleto extends Agendamento {
@@ -29,6 +30,39 @@ export interface OcorrenciaTecnica {
   resolvida: boolean;
 }
 
+interface ConfigManutencaoSala {
+  diasPorMes: number[][];
+  motivo: string;
+}
+
+// Dias espalhados para o mês atual + próximos 5 meses (ajustados automaticamente se caírem no fim de semana)
+const CONFIG_MANUTENCOES: Record<number, ConfigManutencaoSala> = {
+  1: {
+    diasPorMes: [[4, 16], [14, 27], [11, 24], [18, 30], [8, 22], [15, 29]],
+    motivo: 'Manutenção preventiva nos computadores e rede elétrica'
+  },
+  2: {
+    diasPorMes: [[8, 22], [7, 21], [9, 25], [12, 26], [14, 28], [6, 19]],
+    motivo: 'Calibração do projetor e revisão do ar-condicionado'
+  },
+  3: {
+    diasPorMes: [[11, 18], [12, 28], [4, 19], [11, 25], [6, 20], [10, 24]],
+    motivo: 'Inspeção técnica de equipamentos e bancadas'
+  },
+  4: {
+    diasPorMes: [[15, 29], [5, 19], [9, 23], [13, 24], [11, 27], [8, 21]],
+    motivo: 'Manutenção periódica de climatização e iluminação'
+  },
+  5: {
+    diasPorMes: [[9, 23], [8, 20], [4, 17], [5, 19], [7, 21], [11, 25]],
+    motivo: 'Revisão do sistema de áudio, projetor e acústica'
+  },
+  6: {
+    diasPorMes: [[14, 21], [15, 27], [10, 23], [16, 30], [12, 26], [9, 22]],
+    motivo: 'Manutenção preventiva de infraestrutura'
+  }
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -43,9 +77,13 @@ export class SalasService {
     return isPlatformBrowser(this.platformId);
   }
 
+  private readonly hojeUtilIso = this.obterProximoDiaUtilIso(new Date());
+  private readonly agendaManutencoes = this.gerarAgendaManutencoes();
+
   private agendamentosSignal = signal<AgendamentoCompleto[]>(this.carregarAgendamentosLocal());
   private salasSignal = signal<SalaInfo[]>([]);
   private ocorrenciasSignal = signal<OcorrenciaTecnica[]>(this.carregarOcorrenciasLocal());
+  private manutencoesLiberadasSignal = signal<Record<string, boolean>>({});
 
   salas = this.salasSignal.asReadonly();
   todosAgendamentos = this.agendamentosSignal.asReadonly();
@@ -98,13 +136,134 @@ export class SalasService {
     }
   }
 
+  private formatarIsoLocal(data: Date): string {
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  private obterProximoDiaUtilIso(base: Date): string {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    while (d.getDay() === 0 || d.getDay() === 6) {
+      d.setDate(d.getDate() + 1);
+    }
+    return this.formatarIsoLocal(d);
+  }
+
+  private ajustarParaDiaUtil(ano: number, mesIndex: number, dia: number): string {
+    const ultimoDiaMes = new Date(ano, mesIndex + 1, 0).getDate();
+    const diaSeguro = Math.min(dia, ultimoDiaMes);
+    const data = new Date(ano, mesIndex, diaSeguro);
+
+    if (data.getDay() === 6) data.setDate(data.getDate() + 2);
+    else if (data.getDay() === 0) data.setDate(data.getDate() + 1);
+
+    // Evita Natal e Ano Novo
+    const mmdd = `${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`;
+    if (mmdd === '12-25' || mmdd === '01-01') {
+      data.setDate(data.getDate() + 1);
+      while (data.getDay() === 0 || data.getDay() === 6) {
+        data.setDate(data.getDate() + 1);
+      }
+    }
+
+    return this.formatarIsoLocal(data);
+  }
+
+  private gerarAgendaManutencoes(): Record<number, { datas: string[]; motivo: string }> {
+    const agora = new Date();
+    const anoBase = agora.getFullYear();
+    const mesBase = agora.getMonth();
+    const resultado: Record<number, { datas: string[]; motivo: string }> = {};
+
+    Object.entries(CONFIG_MANUTENCOES).forEach(([idStr, cfg]) => {
+      const id = Number(idStr);
+      const datasSet = new Set<string>();
+
+      cfg.diasPorMes.forEach((dias, offsetMes) => {
+        const ref = new Date(anoBase, mesBase + offsetMes, 1);
+        dias.forEach((dia) => {
+          datasSet.add(this.ajustarParaDiaUtil(ref.getFullYear(), ref.getMonth(), dia));
+        });
+      });
+
+      // Mantém a Sala 3 em manutenção no dia útil atual para visualização imediata
+      if (id === 3) {
+        datasSet.add(this.hojeUtilIso);
+      }
+
+      resultado[id] = {
+        datas: Array.from(datasSet).sort(),
+        motivo: cfg.motivo
+      };
+    });
+
+    return resultado;
+  }
+
+  private obterConfigAgendaSala(salaId: number): { datas: string[]; motivo: string } {
+    if (this.agendaManutencoes[salaId]) {
+      return this.agendaManutencoes[salaId];
+    }
+    const chaves = Object.keys(this.agendaManutencoes).map(Number);
+    const chaveFallback = chaves[(Math.abs(salaId - 1)) % chaves.length];
+    return this.agendaManutencoes[chaveFallback] ?? { datas: [], motivo: 'Manutenção preventiva programada' };
+  }
+
+  estaEmManutencaoNaData(sala: SalaInfo | number, dataIso?: string): boolean {
+    const salaObj = typeof sala === 'number'
+      ? this.salasSignal().find(s => Number(s.id) === Number(sala))
+      : sala;
+
+    if (!salaObj) return false;
+
+    const alvo = dataIso || this.hojeUtilIso;
+    const liberadas = this.manutencoesLiberadasSignal();
+    const chave = `${salaObj.id}_${alvo}`;
+
+    if (liberadas[chave]) return false;
+    if (salaObj.manutencao) return true;
+
+    const datas = salaObj.datasManutencao ?? this.obterConfigAgendaSala(Number(salaObj.id)).datas;
+    return datas.includes(alvo);
+  }
+
+  obterMotivoManutencaoNaData(sala: SalaInfo | number, dataIso?: string): string | null {
+    const salaObj = typeof sala === 'number'
+      ? this.salasSignal().find(s => Number(s.id) === Number(sala))
+      : sala;
+
+    if (!salaObj) return null;
+
+    const alvo = dataIso || this.hojeUtilIso;
+    const liberadas = this.manutencoesLiberadasSignal();
+    if (liberadas[`${salaObj.id}_${alvo}`]) return null;
+
+    if (salaObj.manutencao) {
+      return salaObj.motivoManutencao || 'Sala temporariamente em manutenção';
+    }
+
+    const cfg = this.obterConfigAgendaSala(Number(salaObj.id));
+    const datas = salaObj.datasManutencao ?? cfg.datas;
+    if (datas.includes(alvo)) {
+      return cfg.motivo;
+    }
+
+    return null;
+  }
+
   sincronizarComBanco(): void {
     this.http.get<SalaInfo[]>(`${this.apiUrl}/salas`).subscribe({
       next: (salas) => {
-        const normalizadas = salas.map(s => ({
-          ...s,
-          recursos: (s.recursos || []).map(r => r === 'Projetor 4K' ? 'Projetor' : r)
-        }));
+        const normalizadas = salas.map(s => {
+          const cfg = this.obterConfigAgendaSala(Number(s.id));
+          return {
+            ...s,
+            recursos: (s.recursos || []).map(r => r === 'Projetor 4K' ? 'Projetor' : r),
+            datasManutencao: cfg.datas
+          };
+        });
         this.salasSignal.set(normalizadas);
       },
       error: () => console.warn('Backend offline: usando dados locais.')
@@ -227,18 +386,41 @@ export class SalasService {
 
   // Ação exclusiva do Coordenador: bloqueia de fato a sala em manutenção
   colocarSalaEmManutencao(salaId: number, motivo: string): void {
+    this.manutencoesLiberadasSignal.update((mapa) => {
+      const copia = { ...mapa };
+      Object.keys(copia).forEach((k) => {
+        if (k.startsWith(`${salaId}_`)) delete copia[k];
+      });
+      return copia;
+    });
+
     this.salasSignal.update((lista) =>
-      lista.map(s => s.id === salaId ? { ...s, manutencao: true, motivoManutencao: motivo } : s)
+      lista.map(s => Number(s.id) === Number(salaId) ? { ...s, manutencao: true, motivoManutencao: motivo } : s)
     );
     this.http.patch(`${this.apiUrl}/salas/${salaId}/manutencao`, { motivo }).subscribe();
   }
 
-  resolverManutencao(salaId: number): void {
+  resolverManutencao(salaId: number, dataIso?: string): void {
+    const alvo = dataIso || this.hojeUtilIso;
+
+    this.manutencoesLiberadasSignal.update((mapa) => ({
+      ...mapa,
+      [`${salaId}_${alvo}`]: true
+    }));
+
     this.salasSignal.update((lista) =>
-      lista.map(s => s.id === salaId ? { ...s, manutencao: false, motivoManutencao: null } : s)
+      lista.map(s => {
+        if (Number(s.id) !== Number(salaId)) return s;
+        return {
+          ...s,
+          manutencao: false,
+          motivoManutencao: null,
+          datasManutencao: (s.datasManutencao ?? []).filter(d => d !== alvo)
+        };
+      })
     );
     this.ocorrenciasSignal.update(lista => {
-      const atualizada = lista.map(o => o.salaId === salaId ? { ...o, resolvida: true } : o);
+      const atualizada = lista.map(o => Number(o.salaId) === Number(salaId) ? { ...o, resolvida: true } : o);
       this.salvarOcorrenciasLocal(atualizada);
       return atualizada;
     });
@@ -247,14 +429,14 @@ export class SalasService {
 
   sugerirSalaAlternativa(salaOcupadaId: number, data: string, horario: string): SalaInfo | null {
     const todasSalas = this.salasSignal();
-    const salaOriginal = todasSalas.find(s => s.id === salaOcupadaId);
+    const salaOriginal = todasSalas.find(s => Number(s.id) === Number(salaOcupadaId));
     const agendamentosNoSlot = this.agendamentosSignal().filter(
       a => a.data === data && a.horario === horario && a.status !== 'Cancelado'
     );
-    const idsOcupados = new Set(agendamentosNoSlot.map(a => a.salaId));
+    const idsOcupados = new Set(agendamentosNoSlot.map(a => Number(a.salaId)));
 
     const candidatas = todasSalas.filter(
-      s => s.id !== salaOcupadaId && !s.manutencao && !idsOcupados.has(s.id)
+      s => Number(s.id) !== Number(salaOcupadaId) && !this.estaEmManutencaoNaData(s, data) && !idsOcupados.has(Number(s.id))
     );
 
     if (candidatas.length === 0) return null;
