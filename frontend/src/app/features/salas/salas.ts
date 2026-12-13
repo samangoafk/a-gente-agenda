@@ -66,9 +66,6 @@ export class Salas implements OnInit, OnDestroy {
 
   readonly opcoesRecursos = ['Todos', '30 PCs', 'Projetor', 'Acessibilidade PCD', 'Ar-condicionado'];
 
-  // Quantidade total de horários disponíveis por dia na tela de agendamentos
-  private readonly totalHorariosPorDia = 6;
-
   sugestaoInteligente = signal<{
     salaOcupadaNome: string;
     motivo: string;
@@ -118,20 +115,18 @@ export class Salas implements OnInit, OnDestroy {
         };
       }
 
-      const reservasNoDia = agendamentos.filter(
-        (a) => Number(a.salaId) === Number(s.id) && a.data === dataIso && a.status !== 'Cancelado'
-      );
+      if (this.salasService.estaLotadaNaData(s, dataIso)) {
+        const reservasNoDia = agendamentos.filter(
+          (a) => Number(a.salaId) === Number(s.id) && a.data === dataIso && a.status !== 'Cancelado'
+        );
 
-      const horariosOcupados = new Set(reservasNoDia.map((a) => a.horario));
-
-      if (horariosOcupados.size >= this.totalHorariosPorDia) {
         return {
           id: s.id,
           nome: s.nome,
           tipo: s.tipo,
           capacidade: s.capacidade,
           status: 'ocupado',
-          proximoHorario: reservasNoDia[0]?.horario,
+          proximoHorario: reservasNoDia[0]?.horario || '07:30 — 09:10',
           recursos: recursosLimpos,
           ocorrenciaAberta
         };
@@ -191,7 +186,6 @@ export class Salas implements OnInit, OnDestroy {
     this.dataAtualFormatada = `${dataExtenso} - ${horaExtenso}`.toUpperCase();
   }
 
-  // --- MAPEAMENTO DE FERIADOS NACIONAIS (FIXOS + MÓVEIS) ---
   private obterFeriadoNacional(data: Date): string | undefined {
     const dia = data.getDate();
     const mes = data.getMonth() + 1;
@@ -214,7 +208,6 @@ export class Salas implements OnInit, OnDestroy {
       return feriadosFixos[chaveFixa];
     }
 
-    // Cálculo da Páscoa (Algoritmo de Meeus/Jones/Butcher) para feriados móveis
     const a = ano % 19;
     const b = Math.floor(ano / 100);
     const c = ano % 100;
@@ -397,18 +390,14 @@ export class Salas implements OnInit, OnDestroy {
 
     if (sala.status === 'ocupado' || sala.status === 'manutencao') {
       const dataIso = this.formatarDataIso(this.dataReservaSelecionada());
-      const alternativa = this.salasService.sugerirSalaAlternativa(
-        sala.id,
-        dataIso,
-        sala.proximoHorario || '07:30'
-      );
+      const alternativa = this.salasService.sugerirSalaAlternativa(sala.id, dataIso);
 
       if (alternativa) {
         this.sugestaoInteligente.set({
           salaOcupadaNome: sala.nome,
           motivo:
             sala.status === 'manutencao'
-              ? `em manutenção preventiva (${sala.motivoManutencao || 'verificação técnica'})`
+              ? `está em manutenção preventiva (${sala.motivoManutencao || 'verificação técnica'})`
               : `está com todos os horários ocupados neste dia`,
           salaAlternativa: alternativa
         });
@@ -434,6 +423,10 @@ export class Salas implements OnInit, OnDestroy {
   fecharModal() {
     this.exibirModal = false;
     this.salaSelecionadaId = null;
+
+    if (this.sugestaoInteligente() && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   confirmarReservaModal() {

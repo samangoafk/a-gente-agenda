@@ -35,6 +35,17 @@ interface ConfigManutencaoSala {
   motivo: string;
 }
 
+const SALAS_PADRAO: SalaInfo[] = [
+  { id: 1, nome: 'Laboratório de Informática 01', tipo: 'Laboratório', capacidade: 30, recursos: ['30 PCs', 'Projetor', 'Ar-condicionado'], manutencao: false },
+  { id: 2, nome: 'Laboratório de Informática 02', tipo: 'Laboratório', capacidade: 30, recursos: ['30 PCs', 'Projetor', 'Ar-condicionado', 'Acessibilidade PCD'], manutencao: false },
+  { id: 3, nome: 'Sala Maker & Robótica', tipo: 'Laboratório', capacidade: 20, recursos: ['Bancadas', 'Impressora 3D', 'Ar-condicionado'], manutencao: false },
+  { id: 4, nome: 'Auditório Principal', tipo: 'Auditório', capacidade: 120, recursos: ['Projetor', 'Som Profissional', 'Acessibilidade PCD', 'Ar-condicionado'], manutencao: false },
+  { id: 5, nome: 'Sala de Aula 104', tipo: 'Sala Teórica', capacidade: 40, recursos: ['Projetor', 'Quadro Branco', 'Ar-condicionado'], manutencao: false }
+];
+
+// Os 3 horários reserváveis na tela de agendamentos
+const HORARIOS_RESERVAVEIS = ['07:30', '13:30', '15:20'];
+
 // Dias espalhados para o mês atual + próximos 5 meses (ajustados automaticamente se caírem no fim de semana)
 const CONFIG_MANUTENCOES: Record<number, ConfigManutencaoSala> = {
   1: {
@@ -63,6 +74,38 @@ const CONFIG_MANUTENCOES: Record<number, ConfigManutencaoSala> = {
   }
 };
 
+// Padrões de dias lotados nos próximos 4 meses distribuídos pelas salas do banco
+const PADROES_DIAS_OCUPADOS: number[][][] = [
+  [[17, 29], [12, 22], [10, 20], [16, 25]],
+  [[16, 28], [13, 26], [12, 24], [17, 27]],
+  [[18, 30], [15, 28], [13, 26], [19, 31]],
+  [[19, 31], [16, 29], [18, 27], [20, 29]]
+];
+
+const SLOTS_LOTACAO_DIA = [
+  {
+    horario: '07:30 — 09:10',
+    professorId: -101,
+    professorNome: 'Prof. Ricardo Almeida',
+    professorEmail: 'ricardo.almeida@escola.edu.br',
+    materia: 'Banco de Dados'
+  },
+  {
+    horario: '13:30 — 15:10',
+    professorId: -102,
+    professorNome: 'Profª. Fernanda Costa',
+    professorEmail: 'fernanda.costa@escola.edu.br',
+    materia: 'Desenvolvimento Web'
+  },
+  {
+    horario: '15:20 — 17:00',
+    professorId: -103,
+    professorNome: 'Prof. Lucas Mendes',
+    professorEmail: 'lucas.mendes@escola.edu.br',
+    materia: 'Redes e Infraestrutura'
+  }
+];
+
 @Injectable({
   providedIn: 'root'
 })
@@ -80,8 +123,10 @@ export class SalasService {
   private readonly hojeUtilIso = this.obterProximoDiaUtilIso(new Date());
   private readonly agendaManutencoes = this.gerarAgendaManutencoes();
 
-  private agendamentosSignal = signal<AgendamentoCompleto[]>(this.carregarAgendamentosLocal());
-  private salasSignal = signal<SalaInfo[]>([]);
+  private salasSignal = signal<SalaInfo[]>(this.criarSalasPadrao());
+  private agendamentosSignal = signal<AgendamentoCompleto[]>(
+    this.mesclarComOcupacoesSimuladas(this.carregarAgendamentosLocal(), this.salasSignal())
+  );
   private ocorrenciasSignal = signal<OcorrenciaTecnica[]>(this.carregarOcorrenciasLocal());
   private manutencoesLiberadasSignal = signal<Record<string, boolean>>({});
 
@@ -136,6 +181,14 @@ export class SalasService {
     }
   }
 
+  private criarSalasPadrao(): SalaInfo[] {
+    return SALAS_PADRAO.map((s) => ({
+      ...s,
+      recursos: [...s.recursos],
+      datasManutencao: this.obterConfigAgendaSala(s.id).datas
+    }));
+  }
+
   private formatarIsoLocal(data: Date): string {
     const ano = data.getFullYear();
     const mes = String(data.getMonth() + 1).padStart(2, '0');
@@ -143,11 +196,32 @@ export class SalasService {
     return `${ano}-${mes}-${dia}`;
   }
 
+  private ehDiaNaoUtil(data: Date): boolean {
+    if (data.getDay() === 0 || data.getDay() === 6) return true;
+    const mmdd = `${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`;
+    return ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'].includes(mmdd);
+  }
+
   private obterProximoDiaUtilIso(base: Date): string {
     const d = new Date(base.getFullYear(), base.getMonth(), base.getDate());
-    while (d.getDay() === 0 || d.getDay() === 6) {
+    while (this.ehDiaNaoUtil(d)) {
       d.setDate(d.getDate() + 1);
     }
+    return this.formatarIsoLocal(d);
+  }
+
+  private somarDiasUteisIso(dataIsoBase: string, qtdDiasUteis: number): string {
+    const [ano, mes, dia] = dataIsoBase.split('-').map(Number);
+    const d = new Date(ano, mes - 1, dia);
+    let restantes = qtdDiasUteis;
+
+    while (restantes > 0) {
+      d.setDate(d.getDate() + 1);
+      if (!this.ehDiaNaoUtil(d)) {
+        restantes--;
+      }
+    }
+
     return this.formatarIsoLocal(d);
   }
 
@@ -156,16 +230,8 @@ export class SalasService {
     const diaSeguro = Math.min(dia, ultimoDiaMes);
     const data = new Date(ano, mesIndex, diaSeguro);
 
-    if (data.getDay() === 6) data.setDate(data.getDate() + 2);
-    else if (data.getDay() === 0) data.setDate(data.getDate() + 1);
-
-    // Evita Natal e Ano Novo
-    const mmdd = `${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`;
-    if (mmdd === '12-25' || mmdd === '01-01') {
+    while (this.ehDiaNaoUtil(data)) {
       data.setDate(data.getDate() + 1);
-      while (data.getDay() === 0 || data.getDay() === 6) {
-        data.setDate(data.getDate() + 1);
-      }
     }
 
     return this.formatarIsoLocal(data);
@@ -188,7 +254,6 @@ export class SalasService {
         });
       });
 
-      // Mantém a Sala 3 em manutenção no dia útil atual para visualização imediata
       if (id === 3) {
         datasSet.add(this.hojeUtilIso);
       }
@@ -200,6 +265,110 @@ export class SalasService {
     });
 
     return resultado;
+  }
+
+  private salaEmManutencaoBaseNaData(sala: SalaInfo, dataIso: string): boolean {
+    if (sala.manutencao) return true;
+    const datas = sala.datasManutencao ?? this.obterConfigAgendaSala(Number(sala.id)).datas;
+    return datas.includes(dataIso);
+  }
+
+  private gerarOcupacoesSimuladas(salasAtuais: SalaInfo[]): AgendamentoCompleto[] {
+    if (salasAtuais.length === 0) return [];
+
+    const agora = new Date();
+    const anoBase = agora.getFullYear();
+    const mesBase = agora.getMonth();
+    const simulados: AgendamentoCompleto[] = [];
+    let proximoIdNegativo = -10001;
+
+    // Garante que a 1ª sala operacional já apareça OCUPADA no próximo dia útil (hojeUtilIso)
+    const candidatasHoje = salasAtuais.filter(
+      (s) => !this.salaEmManutencaoBaseNaData(s, this.hojeUtilIso)
+    );
+    const salaOcupadaHojeId = candidatasHoje.length >= 2 ? Number(candidatasHoje[0].id) : null;
+
+    salasAtuais.forEach((sala, index) => {
+      const salaId = Number(sala.id);
+      const datasOcupadas = new Set<string>();
+
+      if (salaOcupadaHojeId !== null && salaId === salaOcupadaHojeId) {
+        datasOcupadas.add(this.hojeUtilIso);
+      }
+
+      // Espalha dias ocupados logo nos próximos dias úteis para facilitar navegação no calendário
+      const dataProxima = this.somarDiasUteisIso(this.hojeUtilIso, index + 1);
+      if (!this.salaEmManutencaoBaseNaData(sala, dataProxima)) {
+        datasOcupadas.add(dataProxima);
+      }
+
+      // Espalha dias ocupados nos próximos 4 meses
+      const padrao = PADROES_DIAS_OCUPADOS[index % PADROES_DIAS_OCUPADOS.length];
+      padrao.forEach((dias, offsetMes) => {
+        const ref = new Date(anoBase, mesBase + offsetMes, 1);
+        dias.forEach((dia) => {
+          const dataIso = this.ajustarParaDiaUtil(ref.getFullYear(), ref.getMonth(), dia);
+          if (!this.salaEmManutencaoBaseNaData(sala, dataIso)) {
+            datasOcupadas.add(dataIso);
+          }
+        });
+      });
+
+      datasOcupadas.forEach((dataIso) => {
+        const [ano, mes, dia] = dataIso.split('-').map(Number);
+        const dataObj = new Date(ano, mes - 1, dia);
+        const dataFormatada = dataObj.toLocaleDateString('pt-BR', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        const mesCurto = dataObj
+          .toLocaleDateString('pt-BR', { month: 'short' })
+          .replace('.', '')
+          .toUpperCase();
+
+        SLOTS_LOTACAO_DIA.forEach((slot) => {
+          simulados.push({
+            id: proximoIdNegativo--,
+            salaId: sala.id,
+            salaNome: sala.nome,
+            tipo: sala.tipo.toUpperCase(),
+            professorId: slot.professorId,
+            professorNome: slot.professorNome,
+            professorEmail: slot.professorEmail,
+            materia: slot.materia,
+            data: dataIso,
+            dataFormatada,
+            dia: String(dia).padStart(2, '0'),
+            mes: mesCurto,
+            horario: slot.horario,
+            status: 'Confirmado',
+            checkinRealizado: true
+          });
+        });
+      });
+    });
+
+    return simulados;
+  }
+
+  private mesclarComOcupacoesSimuladas(
+    listaBase: AgendamentoCompleto[],
+    salasAtuais: SalaInfo[]
+  ): AgendamentoCompleto[] {
+    const reais = listaBase.filter((a) => Number(a.id) > 0);
+    const chavesExistentes = new Set(
+      reais
+        .filter((a) => a.status !== 'Cancelado')
+        .map((a) => `${Number(a.salaId)}_${a.data}_${a.horario?.trim().slice(0, 5)}`)
+    );
+
+    const simulados = this.gerarOcupacoesSimuladas(salasAtuais).filter((sim) => {
+      const chave = `${Number(sim.salaId)}_${sim.data}_${sim.horario.slice(0, 5)}`;
+      return !chavesExistentes.has(chave);
+    });
+
+    return [...reais, ...simulados];
   }
 
   private obterConfigAgendaSala(salaId: number): { datas: string[]; motivo: string } {
@@ -229,6 +398,25 @@ export class SalasService {
     return datas.includes(alvo);
   }
 
+  estaLotadaNaData(sala: SalaInfo | number, dataIso?: string): boolean {
+    const salaId = typeof sala === 'number' ? Number(sala) : Number(sala.id);
+    const alvo = dataIso || this.hojeUtilIso;
+
+    const horariosOcupados = new Set(
+      this.agendamentosSignal()
+        .filter(
+          (a) =>
+            Number(a.salaId) === salaId &&
+            a.data === alvo &&
+            a.status !== 'Cancelado'
+        )
+        .map((a) => a.horario?.trim().slice(0, 5))
+        .filter(Boolean)
+    );
+
+    return HORARIOS_RESERVAVEIS.every((h) => horariosOcupados.has(h));
+  }
+
   obterMotivoManutencaoNaData(sala: SalaInfo | number, dataIso?: string): string | null {
     const salaObj = typeof sala === 'number'
       ? this.salasSignal().find(s => Number(s.id) === Number(sala))
@@ -256,6 +444,7 @@ export class SalasService {
   sincronizarComBanco(): void {
     this.http.get<SalaInfo[]>(`${this.apiUrl}/salas`).subscribe({
       next: (salas) => {
+        if (!salas || salas.length === 0) return;
         const normalizadas = salas.map(s => {
           const cfg = this.obterConfigAgendaSala(Number(s.id));
           return {
@@ -265,15 +454,23 @@ export class SalasService {
           };
         });
         this.salasSignal.set(normalizadas);
+        this.agendamentosSignal.update((atuais) =>
+          this.mesclarComOcupacoesSimuladas(atuais, normalizadas)
+        );
       },
       error: () => console.warn('Backend offline: usando dados locais.')
     });
 
     this.http.get<AgendamentoCompleto[]>(`${this.apiUrl}/agendamentos`).subscribe({
       next: (lista) => {
-        if (lista && lista.length > 0) {
-          this.agendamentosSignal.set(lista);
-          this.salvarNoStorage(lista);
+        if (Array.isArray(lista)) {
+          if (lista.length > 0) {
+            this.salvarNoStorage(lista);
+          }
+          const base = lista.length > 0 ? lista : this.carregarAgendamentosLocal();
+          this.agendamentosSignal.set(
+            this.mesclarComOcupacoesSimuladas(base, this.salasSignal())
+          );
         }
       },
       error: () => console.warn('Usando agendamentos do localStorage.')
@@ -285,7 +482,8 @@ export class SalasService {
       const dados = localStorage.getItem('agendamentos');
       if (dados) {
         try {
-          return JSON.parse(dados);
+          const parsed = JSON.parse(dados);
+          return Array.isArray(parsed) ? parsed.filter((a: AgendamentoCompleto) => Number(a.id) > 0) : [];
         } catch {
           return [];
         }
@@ -296,7 +494,8 @@ export class SalasService {
 
   private salvarNoStorage(lista: AgendamentoCompleto[]): void {
     if (this.isBrowser) {
-      localStorage.setItem('agendamentos', JSON.stringify(lista));
+      const apenasReais = lista.filter((a) => Number(a.id) > 0);
+      localStorage.setItem('agendamentos', JSON.stringify(apenasReais));
     }
   }
 
@@ -353,10 +552,11 @@ export class SalasService {
       return novaLista;
     });
 
-    this.http.patch(`${this.apiUrl}/agendamentos/${id}/status`, { status }).subscribe();
+    if (id > 0) {
+      this.http.patch(`${this.apiUrl}/agendamentos/${id}/status`, { status }).subscribe();
+    }
   }
 
-  // Professor registra ocorrência técnica SEM bloquear a sala automaticamente
   registrarOcorrenciaTecnica(salaId: number, salaNome: string, motivo: string): void {
     const usuario = this.authService.usuarioLogado();
     const nova: OcorrenciaTecnica = {
@@ -384,7 +584,6 @@ export class SalasService {
     });
   }
 
-  // Ação exclusiva do Coordenador: bloqueia de fato a sala em manutenção
   colocarSalaEmManutencao(salaId: number, motivo: string): void {
     this.manutencoesLiberadasSignal.update((mapa) => {
       const copia = { ...mapa };
@@ -427,26 +626,57 @@ export class SalasService {
     this.http.patch(`${this.apiUrl}/salas/${salaId}/liberar`, {}).subscribe();
   }
 
-  sugerirSalaAlternativa(salaOcupadaId: number, data: string, horario: string): SalaInfo | null {
-    const todasSalas = this.salasSignal();
+  // Recomendação inteligente: busca sala disponível mais semelhante (tipo + recursos + capacidade)
+  sugerirSalaAlternativa(salaOcupadaId: number, data: string, horario?: string): SalaInfo | null {
+    const todasSalas = this.salasSignal().length > 0 ? this.salasSignal() : this.criarSalasPadrao();
     const salaOriginal = todasSalas.find(s => Number(s.id) === Number(salaOcupadaId));
-    const agendamentosNoSlot = this.agendamentosSignal().filter(
-      a => a.data === data && a.horario === horario && a.status !== 'Cancelado'
+    const agendamentosNoDia = this.agendamentosSignal().filter(
+      a => a.data === data && a.status !== 'Cancelado'
     );
-    const idsOcupados = new Set(agendamentosNoSlot.map(a => Number(a.salaId)));
+    const inicioAlvo = horario ? horario.trim().slice(0, 5) : null;
 
-    const candidatas = todasSalas.filter(
-      s => Number(s.id) !== Number(salaOcupadaId) && !this.estaEmManutencaoNaData(s, data) && !idsOcupados.has(Number(s.id))
-    );
+    const candidatas = todasSalas.filter(s => {
+      if (Number(s.id) === Number(salaOcupadaId)) return false;
+      if (this.estaEmManutencaoNaData(s, data)) return false;
+      if (this.estaLotadaNaData(s, data)) return false;
+
+      if (inicioAlvo) {
+        const ocupadoNoHorario = agendamentosNoDia.some(
+          a => Number(a.salaId) === Number(s.id) && a.horario?.trim().slice(0, 5) === inicioAlvo
+        );
+        if (ocupadoNoHorario) return false;
+      }
+
+      return true;
+    });
 
     if (candidatas.length === 0) return null;
+    if (!salaOriginal) return candidatas[0];
 
-    if (salaOriginal) {
-      const mesmoTipo = candidatas.find(s => s.tipo === salaOriginal.tipo);
-      if (mesmoTipo) return mesmoTipo;
-    }
+    const recursosOriginais = new Set(
+      (salaOriginal.recursos || []).map(r => r.toLowerCase())
+    );
 
-    return candidatas[0];
+    const pontuar = (sala: SalaInfo): number => {
+      let pontos = 0;
+      if (sala.tipo === salaOriginal.tipo) pontos += 10;
+
+      const recursosComuns = (sala.recursos || []).filter(r =>
+        recursosOriginais.has(r.toLowerCase())
+      ).length;
+      pontos += recursosComuns * 3;
+
+      if (sala.capacidade >= salaOriginal.capacidade) pontos += 2;
+      return pontos;
+    };
+
+    const ordenadas = [...candidatas].sort((a, b) => {
+      const diffPontos = pontuar(b) - pontuar(a);
+      if (diffPontos !== 0) return diffPontos;
+      return Math.abs(a.capacidade - salaOriginal.capacidade) - Math.abs(b.capacidade - salaOriginal.capacidade);
+    });
+
+    return ordenadas[0];
   }
 
   atualizarDescricao(id: number, descricao: string): boolean {
