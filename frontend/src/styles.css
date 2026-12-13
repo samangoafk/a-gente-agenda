@@ -7,7 +7,7 @@ html, body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-* {
+:where(*:not([vw]):not([vw] *)) {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -261,6 +261,18 @@ html.a11y-alto-contraste .btn-categoria.ativo * {
 
 html.a11y-alto-contraste :focus-visible {
   outline: 3px solid #ffd60a !important;
+}
+
+/* Protege o widget oficial do VLibras contra as sobrescritas do Alto Contraste */
+html.a11y-alto-contraste [vw],
+html.a11y-alto-contraste [vw] *,
+html.a11y-alto-contraste [vw-access-button],
+html.a11y-alto-contraste [vw-plugin-wrapper] {
+  background-color: revert !important;
+  color: revert !important;
+  border: revert !important;
+  box-shadow: revert !important;
+  stroke: revert !important;
 }
 
 /* =========================================================
